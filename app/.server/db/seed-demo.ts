@@ -41,10 +41,7 @@ export async function seedDemo(input: { databaseUrl: string; now: Date }) {
   }
 
   await db.delete(user).where(eq(user.email, demoLogin.email));
-  const signedUp = await auth.api.signUpEmail({
-    body: { name: "Demo User", ...demoLogin },
-  });
-  const userId = signedUp.user.id;
+  const userId = await createDemoUser();
 
   for (const { name, cards } of demoTopics) {
     const topic = await createTopic({ userId, name });
@@ -58,4 +55,19 @@ export async function seedDemo(input: { databaseUrl: string; now: Date }) {
       });
     }
   }
+}
+
+async function createDemoUser(): Promise<string> {
+  const { internalAdapter, password } = await auth.$context;
+  const { id } = await internalAdapter.createUser(
+    { name: "Demo User", email: demoLogin.email, emailVerified: true },
+    { method: "seed" },
+  );
+  await internalAdapter.linkAccount({
+    userId: id,
+    accountId: id,
+    providerId: "credential",
+    password: await password.hash(demoLogin.password),
+  });
+  return id;
 }

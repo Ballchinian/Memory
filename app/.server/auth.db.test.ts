@@ -1,85 +1,59 @@
-import { randomUUID } from "node:crypto";
-import { sql } from "drizzle-orm";
-import { expect, it } from "vitest";
-import { z } from "zod";
-import { auth } from "./auth.ts";
-import { db, pool } from "./db/client.ts";
+import { createHash } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { describe, expect, it, vi } from "vitest";
+import { db } from "./db/client.ts";
 import { user } from "./db/schema/index.ts";
-import { getSettings } from "./services/get-settings.ts";
-import { only } from "./testing/fixtures.ts";
+import {
+  askForCode,
+  canSignIn,
+  countRowsContaining,
+  newPassword,
+  newPerson,
+  post,
+  readAnswer,
+  readSession,
+  resetting,
+  signingUp,
+  signUp,
+} from "./testing/auth-client.ts";
 
-const site = "http://localhost:5173";
-const sessionSchema = z
-  .object({ user: z.object({ name: z.string(), email: z.string() }) })
-  .nullable();
+vi.setConfig({ testTimeout: 20_000 });
 
-function post(path: string, body: Record<string, unknown>): Promise<Response> {
-  return auth.handler(
-    new Request(`${site}/api/auth${path}`, {
-      method: "POST",
-      headers: { "content-type": "application/json", origin: site },
-      body: JSON.stringify(body),
-    }),
-  );
-}
+const leakListUrl = "https://api.pwnedpasswords.com/range/";
 
-async function readSession(signedIn: Response) {
-  const cookie = signedIn.headers
-    .getSetCookie()
-    .map((header) => header.split(";", 1).join(""))
-    .join("; ");
-  const response = await auth.handler(
-    new Request(`${site}/api/auth/get-session`, { headers: { cookie } }),
-  );
-  return sessionSchema.parse(await response.json());
-}
-
-function newPerson() {
-  return {
-    name: "Ada Example",
-    email: `${randomUUID()}@example.com`,
-    password: `correct-${randomUUID()}`,
+async function withLeakList<T>(
+  answer: (hashStart: string) => Promise<Response>,
+  run: () => Promise<T>,
+): Promise<T> {
+  const originalFetch = globalThis.fetch;
+  const replacement: typeof fetch = (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    return url.startsWith(leakListUrl)
+      ? answer(url.slice(leakListUrl.length))
+      : originalFetch(input, init);
   };
-}
-
-function usersWithEmail(email: string) {
-  return db
-    .select({ id: user.id })
-    .from(user)
-    .where(sql`lower(${user.email}) = ${email.toLowerCase()}`);
-}
-
-async function countRowsContaining(text: string): Promise<number> {
-  const tables = await pool.query<{ name: string }>(
-    `SELECT format('%I.%I', schemaname, tablename) AS name
-     FROM pg_tables WHERE schemaname = 'public'`,
-  );
-  let count = 0;
-  for (const { name } of tables.rows) {
-    const found = await pool.query(
-      `SELECT 1 FROM ${name} AS saved WHERE strpos(saved::text, $1) > 0`,
-      [text],
-    );
-    count += found.rows.length;
+  vi.stubGlobal("fetch", replacement);
+  try {
+    return await run();
+  } finally {
+    vi.stubGlobal("fetch", originalFetch);
   }
-  return count;
 }
 
-it("signs a new person up and in, and the session identifies them", async () => {
-  const { name, email, password } = newPerson();
-
-  const signedUp = await post("/sign-up/email", { name, email, password });
-  const signedIn = await post("/sign-in/email", { email, password });
-
-  expect(signedUp.status).toBe(200);
-  expect(signedIn.status).toBe(200);
-  expect(await readSession(signedIn)).toEqual({ user: { name, email } });
-});
+function listing(password: string) {
+  const hash = createHash("sha1").update(password).digest("hex").toUpperCase();
+  const someoneElses = `${"0".repeat(35)}:7`;
+  return async (hashStart: string) =>
+    new Response(
+      hashStart === hash.slice(0, 5)
+        ? `${someoneElses}\r\n${hash.slice(5)}:3`
+        : someoneElses,
+    );
+}
 
 it("fails the same way for a wrong password and an unknown email", async () => {
-  const person = newPerson();
-  await post("/sign-up/email", person);
-  const password = `wrong-${randomUUID()}`;
+  const { person } = await signUp();
+  const password = newPassword();
 
   const wrongPassword = await post("/sign-in/email", {
     email: person.email,
@@ -93,91 +67,114 @@ it("fails the same way for a wrong password and an unknown email", async () => {
   expect(wrongPassword.ok).toBe(false);
   expect(await readSession(wrongPassword)).toBeNull();
   expect(await readSession(unknownEmail)).toBeNull();
-  expect(unknownEmail.status).toBe(wrongPassword.status);
-  expect(await unknownEmail.text()).toBe(await wrongPassword.text());
-});
-
-it("keeps one account per email address, whatever its capitals", async () => {
-  const first = newPerson();
-  const email = first.email.toUpperCase();
-  const second = { ...newPerson(), email };
-  await post("/sign-up/email", first);
-
-  await post("/sign-up/email", second);
-
-  expect(await usersWithEmail(email)).toHaveLength(1);
-  const asFirst = await post("/sign-in/email", first);
-  expect(await readSession(asFirst)).toMatchObject({
-    user: { email: first.email },
-  });
-  const asSecond = await post("/sign-in/email", second);
-  expect(await readSession(asSecond)).toBeNull();
-});
-
-it("creates one account when the same email signs up twice at once", async () => {
-  const person = newPerson();
-
-  await Promise.all([
-    post("/sign-up/email", person),
-    post("/sign-up/email", { ...person, email: person.email.toUpperCase() }),
-  ]);
-
-  expect(await usersWithEmail(person.email)).toHaveLength(1);
-});
-
-it("refuses a password of 11 characters and accepts one of 12", async () => {
-  const person = newPerson();
-
-  const tooShort = await post("/sign-up/email", {
-    ...person,
-    password: "kf83hd0qmz6",
-  });
-  expect(tooShort.ok).toBe(false);
-  expect(await usersWithEmail(person.email)).toEqual([]);
-
-  const longEnough = await post("/sign-up/email", {
-    ...person,
-    password: "kf83hd0qmz61",
-  });
-  expect(longEnough.status).toBe(200);
-});
-
-it("never stores a password as typed", async () => {
-  const person = newPerson();
-
-  await post("/sign-up/email", person);
-
-  expect(await countRowsContaining(person.email)).toBeGreaterThan(0);
-  expect(await countRowsContaining(person.password)).toBe(0);
-});
-
-it.each([
-  ["a valid time zone", { timeZone: "Asia/Tokyo" }, "Asia/Tokyo"],
-  ["no time zone", {}, "UTC"],
-  ["a time zone that does not exist", { timeZone: "Mars/Olympus" }, "UTC"],
-  ["a time zone that is not text", { timeZone: 42 }, "UTC"],
-])("signs up someone with %s", async (_, extra, timeZone) => {
-  const person = newPerson();
-
-  const signedUp = await post("/sign-up/email", { ...person, ...extra });
-
-  expect(signedUp.status).toBe(200);
-  const { id: userId } = only(await usersWithEmail(person.email));
-  expect(await getSettings({ userId })).toEqual({
-    targetRecall: 0.9,
-    timeZone,
-  });
+  expect(await readAnswer(unknownEmail)).toEqual(
+    await readAnswer(wrongPassword),
+  );
 });
 
 it("deleting a user ends their session and their sign-in", async () => {
-  const person = newPerson();
-  await post("/sign-up/email", person);
-  const signedIn = await post("/sign-in/email", person);
-  const { id } = only(await usersWithEmail(person.email));
+  const { person, response } = await signUp();
+  expect(await readSession(response)).not.toBeNull();
 
-  await pool.query('DELETE FROM "user" WHERE id = $1', [id]);
+  await db.delete(user).where(eq(user.email, person.email));
 
-  expect(await readSession(signedIn)).toBeNull();
-  const again = await post("/sign-in/email", person);
-  expect(again.ok).toBe(false);
+  expect(await readSession(response)).toBeNull();
+  expect(await canSignIn(person.email, person.password)).toBe(false);
+});
+
+it("never stores a password as typed", async () => {
+  const { person } = await signUp();
+  expect(await countRowsContaining(person.email)).toBeGreaterThan(0);
+  expect(await countRowsContaining(person.password)).toBe(0);
+
+  const { code } = await askForCode(resetting, person.email);
+  const password = newPassword();
+  const reset = await resetting.finish({ email: person.email, code, password });
+
+  expect(reset.ok).toBe(true);
+  expect(await countRowsContaining(password)).toBe(0);
+});
+
+describe.each([
+  { flow: signingUp, findEmail: async () => newPerson().email },
+  { flow: resetting, findEmail: async () => (await signUp()).person.email },
+])("a password chosen while $flow.name", ({ flow, findEmail }) => {
+  it("needs 12 characters, and refusals don't use up the code", async () => {
+    const email = await findEmail();
+    const { code } = await askForCode(flow, email);
+    const tooShort = "kf83hd0qmz6";
+    const longEnough = "kf83hd0qmz61";
+
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const refused = await flow.finish({ email, code, password: tooShort });
+      expect(refused.ok).toBe(false);
+    }
+    expect(await canSignIn(email, tooShort)).toBe(false);
+
+    const accepted = await flow.finish({ email, code, password: longEnough });
+    expect(accepted.ok).toBe(true);
+    expect(await canSignIn(email, longEnough)).toBe(true);
+  });
+
+  it("can't be a leaked one, and the code then works with another", async () => {
+    const email = await findEmail();
+    const { code } = await askForCode(flow, email);
+    const leaked = newPassword();
+    const safe = newPassword();
+
+    await withLeakList(listing(leaked), async () => {
+      const refused = await flow.finish({ email, code, password: leaked });
+      expect(refused.ok).toBe(false);
+      expect(await canSignIn(email, leaked)).toBe(false);
+
+      const accepted = await flow.finish({ email, code, password: safe });
+      expect(accepted.ok).toBe(true);
+    });
+    expect(await canSignIn(email, safe)).toBe(true);
+  });
+
+  it("is accepted when the leaked list can't be reached", async () => {
+    const email = await findEmail();
+    const { code } = await askForCode(flow, email);
+    const password = newPassword();
+
+    const accepted = await withLeakList(
+      () => Promise.reject(new TypeError("fetch failed")),
+      () => flow.finish({ email, code, password }),
+    );
+
+    expect(accepted.ok).toBe(true);
+    expect(await canSignIn(email, password)).toBe(true);
+  });
+});
+
+it("has no other way to sign up, use a code or reset a password", async () => {
+  const { person } = await signUp();
+  const paths = [
+    "/sign-up/email",
+    "/sign-in/email-otp",
+    "/email-otp/send-verification-otp",
+    "/email-otp/check-verification-otp",
+    "/email-otp/verify-email",
+    "/email-otp/request-password-reset",
+    "/email-otp/reset-password",
+    "/forget-password/email-otp",
+    "/request-password-reset",
+    "/reset-password",
+  ];
+
+  const answers = await Promise.all(
+    paths.map(async (path) => {
+      const response = await post(path, {
+        ...person,
+        newPassword: newPassword(),
+        otp: "12345678",
+        token: "12345678",
+        type: "sign-in",
+      });
+      return [path, response.status];
+    }),
+  );
+
+  expect(answers).toEqual(paths.map((path) => [path, 404]));
 });

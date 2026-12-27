@@ -15,6 +15,13 @@
       "when": 1798331128289,
       "tag": "0001_keep_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798366165917,
+      "tag": "0002_emailed_codes",
+      "breakpoints": true
     }
   ]
 }
