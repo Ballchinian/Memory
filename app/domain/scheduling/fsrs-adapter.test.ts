@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { fsrsScheduler } from "./fsrs-adapter";
-import type { CardSchedule, Rating } from "./scheduler";
+import { fsrsScheduler } from "./fsrs-adapter.ts";
+import type { CardSchedule, Rating } from "./scheduler.ts";
 
 const minute = 60_000;
 const day = 24 * 60 * minute;

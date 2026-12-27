@@ -18,7 +18,7 @@ import {
   defaultTargetRecall,
   type Scheduler,
   schedulerSettingsSchema,
-} from "./scheduler";
+} from "./scheduler.ts";
 
 const algorithm = "FSRS-7";
 const library = `ts-fsrs ${FSRSVersion}`;

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readEnv } from "./read-env";
+import { readEnv } from "./read-env.ts";
 
 const databaseUrl = "postgres://user:secret@localhost:5432/site";
 

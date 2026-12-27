@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PracticeMethod } from "./practice-method";
+import type { PracticeMethod } from "./practice-method.ts";
 
 const text = z.string().trim().min(1).max(5000);
 

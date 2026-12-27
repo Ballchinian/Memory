@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { endOfToday, isDue } from "./today";
+import { endOfToday, isDue } from "./today.ts";
 
 const at = (instant: string) => new Date(instant);
 

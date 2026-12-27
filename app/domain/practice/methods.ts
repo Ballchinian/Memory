@@ -1,4 +1,4 @@
-import { recall } from "./recall";
+import { recall } from "./recall.ts";
 
 export const practiceMethods = { recall };
 

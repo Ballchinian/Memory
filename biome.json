@@ -6,7 +6,8 @@
       "!build",
       "!.react-router",
       "!playwright-report",
-      "!test-results"
+      "!test-results",
+      "!app/.server/db/migrations/meta"
     ]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 80 },
@@ -33,6 +34,12 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["app/.server/**", "app/domain/**"],
+      "linter": {
+        "rules": { "correctness": { "useImportExtensions": "error" } }
+      }
+    },
     {
       "includes": ["app/.server/env.ts", "*.config.ts"],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
