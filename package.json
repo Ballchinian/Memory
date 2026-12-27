@@ -14,6 +14,7 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env app/.server/scripts/migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env app/.server/scripts/seed.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "typecheck": "react-router typegen && tsc",
     "lint": "pnpm lint:code && pnpm lint:css && pnpm lint:imports",
