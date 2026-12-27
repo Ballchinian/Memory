@@ -126,6 +126,7 @@ export const fsrsScheduler: Scheduler = {
         rating,
         reviewedAt: now.toISOString(),
         dueAt: nextSchedule.dueAt.toISOString(),
+        duePrecision: nextSchedule.duePrecision,
         before: schedule.state,
         after: nextSchedule.state,
       },
