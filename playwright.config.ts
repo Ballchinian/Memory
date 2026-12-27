@@ -14,6 +14,6 @@ export default defineConfig({
   webServer: {
     command: "pnpm db:migrate && pnpm build && pnpm start",
     url: `${baseURL}/healthz`,
-    env: { ...testEnv, PORT: String(port) },
+    env: { ...testEnv, PORT: String(port), BETTER_AUTH_URL: baseURL },
   },
 });

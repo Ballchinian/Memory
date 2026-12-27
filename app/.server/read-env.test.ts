@@ -1,25 +1,23 @@
 import { expect, test } from "vitest";
+import { testEnv } from "../../test-env.ts";
 import { readEnv } from "./read-env.ts";
 
-const databaseUrl = "postgres://user:secret@localhost:5432/site";
-
 test("returns the settings when they are valid", () => {
-  expect(readEnv({ DATABASE_URL: databaseUrl })).toEqual({
-    DATABASE_URL: databaseUrl,
-  });
+  expect(readEnv(testEnv)).toEqual(testEnv);
 });
 
-test("names a setting that is missing", () => {
-  expect(() => readEnv({})).toThrow(/DATABASE_URL/);
-});
-
-test("refuses a database address that is not Postgres", () => {
-  expect(() => readEnv({ DATABASE_URL: "mysql://localhost/site" })).toThrow(
-    /DATABASE_URL/,
+test("names every setting that is missing", () => {
+  expect(() => readEnv({})).toThrow(
+    /DATABASE_URL.*BETTER_AUTH_SECRET.*BETTER_AUTH_URL/s,
   );
 });
 
-test("keeps the rejected value out of the error", () => {
-  const read = () => readEnv({ DATABASE_URL: "mysql://user:secret@host/site" });
+test.each([
+  ["DATABASE_URL", "mysql://user:secret@host/site"],
+  ["BETTER_AUTH_SECRET", "secret-of-31-characters-is-shor"],
+  ["BETTER_AUTH_URL", "ftp://user:secret@host"],
+])("refuses an invalid %s without repeating it", (name, value) => {
+  const read = () => readEnv({ ...testEnv, [name]: value });
+  expect(read).toThrow(name);
   expect(read).toThrow(expect.not.stringContaining("secret"));
 });
