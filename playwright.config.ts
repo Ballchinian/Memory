@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { testDatabaseUrl } from "./test-database-url.ts";
+import { testEnv } from "./test-env.ts";
 
 const port = 4173;
 const baseURL = `http://localhost:${port}`;
@@ -12,8 +12,8 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "pnpm build && pnpm start",
+    command: "pnpm db:migrate && pnpm build && pnpm start",
     url: `${baseURL}/healthz`,
-    env: { PORT: String(port), DATABASE_URL: testDatabaseUrl },
+    env: { ...testEnv, PORT: String(port), BETTER_AUTH_URL: baseURL },
   },
 });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { markAnswer } from "./mark-answer";
-import { practiceMethods } from "./methods";
+import { markAnswer } from "./mark-answer.ts";
+import { practiceMethods } from "./methods.ts";
 
 const content = { question: "Capital of France?", answer: "Paris" };
 const response = { text: "Lyon" };

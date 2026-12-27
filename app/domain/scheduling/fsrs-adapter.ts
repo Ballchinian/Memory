@@ -18,7 +18,7 @@ import {
   defaultTargetRecall,
   type Scheduler,
   schedulerSettingsSchema,
-} from "./scheduler";
+} from "./scheduler.ts";
 
 const algorithm = "FSRS-7";
 const library = `ts-fsrs ${FSRSVersion}`;
@@ -126,6 +126,7 @@ export const fsrsScheduler: Scheduler = {
         rating,
         reviewedAt: now.toISOString(),
         dueAt: nextSchedule.dueAt.toISOString(),
+        duePrecision: nextSchedule.duePrecision,
         before: schedule.state,
         after: nextSchedule.state,
       },

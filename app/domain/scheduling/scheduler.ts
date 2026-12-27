@@ -23,6 +23,7 @@ export type ReviewLog = {
   rating: Rating;
   reviewedAt: string;
   dueAt: string;
+  duePrecision: CardSchedule["duePrecision"];
   before: unknown;
   after: unknown;
 };

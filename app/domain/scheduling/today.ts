@@ -1,4 +1,4 @@
-import type { CardSchedule } from "./scheduler";
+import type { CardSchedule } from "./scheduler.ts";
 
 type Moment = { now: Date; timeZone: string };
 

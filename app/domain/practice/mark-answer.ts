@@ -1,5 +1,5 @@
-import { type PracticeMethodId, practiceMethods } from "./methods";
-import type { Marking } from "./practice-method";
+import { type PracticeMethodId, practiceMethods } from "./methods.ts";
+import type { Marking } from "./practice-method.ts";
 
 export function markAnswer(input: {
   method: PracticeMethodId;
