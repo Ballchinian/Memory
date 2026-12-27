@@ -1,31 +1,52 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { everyScreen } from "./support/every-screen.ts";
+import { desktop, phone, sidewaysScrollers } from "./support/layout.ts";
+import { test } from "./support/visitor.ts";
 
-const paths = ["/", "/today", "/topics", "/settings", "/no-such-page"];
 const standards = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const screens = [
-  { device: "phone", width: 320, height: 640 },
-  { device: "desktop", width: 1280, height: 800 },
+  { device: "phone", size: phone },
+  { device: "desktop", size: desktop },
 ];
 
-for (const { device, width, height } of screens) {
+test.describe.configure({ mode: "parallel" });
+
+async function findProblems(page: Page) {
+  const { violations, incomplete } = await new AxeBuilder({ page })
+    .withTags(standards)
+    .analyze();
+  // Axe only calls text in the colour of its background "incomplete".
+  const invisible = incomplete.flatMap(({ nodes }) =>
+    nodes.filter(({ any }) =>
+      any.some(({ data }) => data?.messageKey === "equalRatio"),
+    ),
+  );
+  return [
+    ...violations.map(({ id, nodes }) => ({ id, nodes })),
+    { id: "invisible text", nodes: invisible },
+  ].flatMap(({ id, nodes }) =>
+    nodes.map(({ target }) => `${id}: ${target.join(" ")}`),
+  );
+}
+
+for (const { device, size } of screens) {
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`every page meets WCAG 2.2 AA on a ${colorScheme} ${device}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height });
-      await page.emulateMedia({ colorScheme });
-      for (const path of paths) {
-        await page.goto(path);
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(standards)
-          .analyze();
-        const found = violations.map(
-          ({ id, nodes }) =>
-            `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`,
-        );
-        expect.soft(found, path).toEqual([]);
-      }
-    });
+    for (const { pages, isSignedIn, visit } of everyScreen) {
+      test(`the ${pages} meet WCAG 2.2 AA and fit a ${colorScheme} ${device}`, async ({
+        page,
+        signUp,
+      }) => {
+        test.slow();
+        await page.setViewportSize(size);
+        await page.emulateMedia({ colorScheme });
+        if (isSignedIn) await signUp();
+        await visit(page, async (screen) => {
+          expect.soft(await findProblems(page), screen).toEqual([]);
+          const scrollers = await sidewaysScrollers(page);
+          expect.soft(scrollers, `${screen}, sideways`).toEqual([]);
+        });
+      });
+    }
   }
 }

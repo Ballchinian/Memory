@@ -1,12 +1,24 @@
 import { z } from "zod";
 
-const envSchema = z.object({
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  BETTER_AUTH_SECRET: z.string().min(32),
-  BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
-  SMTP_URL: z.url({ protocol: /^smtps?$/ }),
-  EMAIL_FROM: z.string().includes("@"),
-});
+const localHosts = ["localhost", "127.0.0.1", "[::1]"];
+
+export function isLocal(url: string): boolean {
+  return localHosts.includes(new URL(url).hostname);
+}
+
+const envSchema = z
+  .object({
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    BETTER_AUTH_SECRET: z.string().min(32),
+    BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+    EMAIL_FROM: z.string().includes("@"),
+    TEST_CLOCK: z.enum(["on", "off"]).default("off"),
+  })
+  .refine((env) => env.TEST_CLOCK === "off" || isLocal(env.BETTER_AUTH_URL), {
+    path: ["TEST_CLOCK"],
+    error: "The test clock only runs on this computer",
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

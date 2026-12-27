@@ -1,8 +1,6 @@
 import { and, asc, eq, lt } from "drizzle-orm";
-import {
-  type PracticeMethodId,
-  practiceMethods,
-} from "../../domain/practice/methods.ts";
+import type { PracticeMethodId } from "../../domain/practice/methods.ts";
+import { readQuestion } from "../../domain/practice/read-question.ts";
 import { endOfToday, isDue } from "../../domain/scheduling/today.ts";
 import { db } from "../db/client.ts";
 import { cardSchedules, cards, topics } from "../db/schema/index.ts";
@@ -42,8 +40,7 @@ export async function listDueCards(input: {
       cardId: card.id,
       topicName,
       method: card.method,
-      question: practiceMethods[card.method].content.parse(card.content)
-        .question,
+      question: readQuestion(card),
       revision: schedule.revision,
     }));
 }

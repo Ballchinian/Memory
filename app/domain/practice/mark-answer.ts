@@ -9,6 +9,6 @@ export function markAnswer(input: {
   const method = practiceMethods[input.method];
   return method.mark(
     method.content.parse(input.content),
-    method.response.parse(input.response),
+    input.response === null ? null : method.response.parse(input.response),
   );
 }

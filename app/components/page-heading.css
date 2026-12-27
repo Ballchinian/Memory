@@ -1,0 +1,7 @@
+@layer components {
+  .page-heading-quiet {
+    color: var(--color-ink-quiet);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+}

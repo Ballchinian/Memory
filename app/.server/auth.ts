@@ -1,5 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
+import { minPasswordLength } from "../domain/account.ts";
 import { db } from "./db/client.ts";
 import * as schema from "./db/schema/index.ts";
 import { emailedCodes } from "./emailed-codes/plugin.ts";
@@ -17,7 +18,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
-    minPasswordLength: 12,
+    minPasswordLength,
     revokeSessionsOnPasswordReset: true,
   },
   disabledPaths: [

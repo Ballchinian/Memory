@@ -1,7 +1,7 @@
 import { Outlet } from "react-router";
 import { PageShell } from "~/components/page-shell";
 
-export default function Shell() {
+export default function SignedOut() {
   return (
     <PageShell>
       <Outlet />

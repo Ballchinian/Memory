@@ -1,8 +1,8 @@
-import { type ReactNode, useEffect, useRef } from "react";
-import { NavLink, useLocation } from "react-router";
+import type { ReactNode } from "react";
+import { NavLink } from "react-router";
 import "./page-shell.css";
 
-const mainId = "main";
+export const mainId = "main";
 
 const destinations = [
   { to: "/today", label: "Today" },
@@ -10,9 +10,9 @@ const destinations = [
   { to: "/settings", label: "Settings" },
 ];
 
-export function PageShell({ children }: { children: ReactNode }) {
-  const main = useFocusOnNewPage();
+type PageShellProps = { navigation?: ReactNode; children: ReactNode };
 
+export function PageShell({ navigation, children }: PageShellProps) {
   return (
     <>
       <a className="skip-link" href={`#${mainId}`}>
@@ -21,17 +21,9 @@ export function PageShell({ children }: { children: ReactNode }) {
       <div className="page-shell">
         <header className="page-shell-header">
           <span className="page-shell-name">Memory site</span>
-          <nav className="page-shell-nav" aria-label="Main">
-            <ul>
-              {destinations.map(({ to, label }) => (
-                <li key={to}>
-                  <NavLink to={to}>{label}</NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {navigation}
         </header>
-        <main className="page-shell-main" id={mainId} ref={main} tabIndex={-1}>
+        <main className="page-shell-main" id={mainId} tabIndex={-1}>
           {children}
         </main>
       </div>
@@ -39,16 +31,16 @@ export function PageShell({ children }: { children: ReactNode }) {
   );
 }
 
-function useFocusOnNewPage() {
-  const main = useRef<HTMLElement>(null);
-  const { pathname } = useLocation();
-  const shownPath = useRef(pathname);
-
-  useEffect(() => {
-    if (shownPath.current === pathname) return;
-    shownPath.current = pathname;
-    main.current?.focus({ preventScroll: true });
-  }, [pathname]);
-
-  return main;
+export function MainNavigation() {
+  return (
+    <nav className="page-shell-nav" aria-label="Main">
+      <ul>
+        {destinations.map(({ to, label }) => (
+          <li key={to}>
+            <NavLink to={to}>{label}</NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }

@@ -1,8 +1,48 @@
-export default function Settings() {
+import { data } from "react-router";
+import { catchFormErrors } from "~/.server/form-errors";
+import { readFields } from "~/.server/read-fields";
+import { getSettings } from "~/.server/services/get-settings";
+import { updateSettings } from "~/.server/services/update-settings";
+import { signedInUser } from "~/.server/signed-in";
+import { Form, SubmitButton } from "~/components/form";
+import { PageHeading } from "~/components/page-heading";
+import { Status } from "~/components/status";
+import { targetRecalls } from "~/domain/scheduling/scheduler";
+import { SettingsForm } from "~/features/settings/settings-form";
+import { timeZoneOptions } from "~/features/settings/time-zone-options";
+import type { Route } from "./+types/settings";
+
+export async function loader({ context }: Route.LoaderArgs) {
+  const settings = await getSettings({ userId: signedInUser(context) });
+  return { settings, timeZones: timeZoneOptions(settings.timeZone) };
+}
+
+export async function action({ request, context }: Route.ActionArgs) {
+  const { targetRecall, timeZone } = await readFields(request);
+  const settings = { targetRecall: Number(targetRecall), timeZone };
+  const { errors } = await catchFormErrors(() =>
+    updateSettings({ userId: signedInUser(context), settings }),
+  );
+  return data({ errors }, { status: errors ? 400 : 200 });
+}
+
+export default function Settings({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
+  const isSaved = actionData !== undefined && !actionData.errors;
   return (
     <>
-      <title>Settings | Memory site</title>
-      <h1>Settings</h1>
+      <PageHeading>Settings</PageHeading>
+      <Status>{isSaved && "Settings saved."}</Status>
+      <SettingsForm
+        {...loaderData}
+        errors={actionData?.errors}
+        targetRecalls={targetRecalls}
+      />
+      <Form action="/sign-out">
+        <SubmitButton variant="secondary">Sign out</SubmitButton>
+      </Form>
     </>
   );
 }

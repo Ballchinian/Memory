@@ -10,12 +10,18 @@ import {
   ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
-import { PageShell } from "./components/page-shell";
+import { useFocusOnNewPage } from "./components/focus-on-new-page";
+import { LoadingBar } from "./components/loading-bar";
+import { MainNavigation, PageShell } from "./components/page-shell";
 import "./styles/index.css";
 
 const language = "en-GB";
+// Pages load their stylesheets in any order, so the first line sets who wins.
+const layerOrder = "@layer tokens, base, components, features;";
 
 export function Layout({ children }: { children: ReactNode }) {
+  useFocusOnNewPage();
+
   return (
     <html lang={language}>
       <head>
@@ -23,10 +29,14 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <Meta />
+        <style>{layerOrder}</style>
         <Links />
       </head>
       <body>
-        <I18nProvider locale={language}>{children}</I18nProvider>
+        <I18nProvider locale={language}>
+          <LoadingBar />
+          {children}
+        </I18nProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -43,7 +53,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const heading = isMissingPage ? "Page not found" : "Something went wrong";
 
   return (
-    <PageShell>
+    <PageShell navigation={<MainNavigation />}>
       <title>{`${heading} | Memory site`}</title>
       <h1>{heading}</h1>
       <p>

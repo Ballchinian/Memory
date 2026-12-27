@@ -34,10 +34,11 @@
     color: var(--color-action-strong);
   }
 
-  .button[data-pending] {
+  .button[data-sending] {
     border-color: var(--color-field-edge);
     background: transparent;
     color: var(--color-ink-quiet);
     cursor: progress;
+    transition: all 0s var(--delay-feedback);
   }
 }
