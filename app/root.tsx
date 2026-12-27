@@ -1,4 +1,6 @@
+import "@fontsource-variable/atkinson-hyperlegible-next";
 import type { ReactNode } from "react";
+import { I18nProvider } from "react-aria-components";
 import {
   isRouteErrorResponse,
   Links,
@@ -8,18 +10,23 @@ import {
   ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
+import { PageShell } from "./components/page-shell";
+import "./styles/index.css";
+
+const language = "en-GB";
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang={language}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <Meta />
         <Links />
       </head>
       <body>
-        {children}
+        <I18nProvider locale={language}>{children}</I18nProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -36,8 +43,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const heading = isMissingPage ? "Page not found" : "Something went wrong";
 
   return (
-    <main>
-      <title>{heading}</title>
+    <PageShell>
+      <title>{`${heading} | Memory site`}</title>
       <h1>{heading}</h1>
       <p>
         {isMissingPage
@@ -48,6 +55,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       {import.meta.env.DEV && error instanceof Error && (
         <pre>{error.stack}</pre>
       )}
-    </main>
+    </PageShell>
   );
 }

@@ -1,0 +1,49 @@
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    --color-paper: light-dark(#f1f4f6, #18212a);
+    --color-field: light-dark(#fff, #212c37);
+    --color-ink: light-dark(#17212c, #e7ecf0);
+    --color-ink-quiet: light-dark(#4b5866, #a9b5c1);
+    --color-rule: light-dark(#c9d1d8, #394653);
+    --color-field-edge: light-dark(#657381, #8493a2);
+    --color-action: light-dark(#0b5a62, #74cbd1);
+    --color-action-strong: light-dark(#07434a, #9cdfe3);
+    --color-on-action: light-dark(#fff, #0d2327);
+    --color-error: light-dark(#a3262b, #ffa39c);
+
+    --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+    --text-small: 1rem;
+    --text-body: 1.125rem;
+    --text-question: 1.625rem;
+    --text-title: 2rem;
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+
+    --radius: 0.1875rem;
+    --rule-thin: 1px solid var(--color-rule);
+    --rule-field: 2px solid var(--color-field-edge);
+    --rule-active: 2px solid var(--color-action);
+    --rule-error: 2px solid var(--color-error);
+    --focus-outline: 3px solid var(--color-action);
+    --focus-gap: 2px;
+    --outline-in-forced-colors: 2px solid transparent;
+
+    --measure: 60ch;
+    --control-height: 3rem;
+    --line-height-writing: 2.25rem;
+    --writing-lines: repeating-linear-gradient(
+      transparent 0 calc(var(--line-height-writing) - 1px),
+      var(--color-rule) calc(var(--line-height-writing) - 1px)
+        var(--line-height-writing)
+    );
+  }
+}
