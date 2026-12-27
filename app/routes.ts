@@ -6,7 +6,7 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
-  layout("routes/shell.tsx", [
+  layout("routes/main-pages.tsx", [
     index("routes/home.tsx"),
     route("today", "routes/today.tsx"),
     route("topics", "routes/topics.tsx"),

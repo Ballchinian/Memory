@@ -13,7 +13,7 @@ const classNames: Record<Variant, string> = {
   secondary: "button button-secondary",
 };
 
-type ButtonProps = Omit<AriaButtonProps, "className" | "children"> & {
+export type ButtonProps = Omit<AriaButtonProps, "className" | "children"> & {
   variant?: Variant;
   children: ReactNode;
 };

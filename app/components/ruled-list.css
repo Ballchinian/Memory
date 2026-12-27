@@ -1,0 +1,11 @@
+@layer components {
+  .ruled-list {
+    border-block-start: var(--rule-thin);
+  }
+
+  .ruled-list > li {
+    padding-block: var(--space-3);
+    border-block-end: var(--rule-thin);
+    white-space: pre-line;
+  }
+}

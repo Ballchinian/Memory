@@ -7,7 +7,7 @@ import {
   Popover,
   SelectValue,
 } from "react-aria-components";
-import { FieldLayout, type FieldText } from "./field";
+import { FieldLayout, type FieldText, useFieldErrors } from "./field";
 import "./select.css";
 
 const tallestList = 320;
@@ -21,9 +21,14 @@ type SelectProps = Omit<
   FieldText & { options: Option[] };
 
 export function Select({ label, description, options, ...props }: SelectProps) {
+  const errors = useFieldErrors(props.name);
   return (
-    <AriaSelect {...props} className="field">
-      <FieldLayout label={label} {...(description && { description })}>
+    <AriaSelect {...props} className="field" isInvalid={errors.length > 0}>
+      <FieldLayout
+        errors={errors}
+        label={label}
+        {...(description && { description })}
+      >
         <Button className="field-control select-button">
           <SelectValue />
           <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8">

@@ -37,6 +37,8 @@
     --focus-gap: 2px;
     --outline-in-forced-colors: 2px solid transparent;
 
+    --delay-feedback: 0.3s;
+
     --measure: 60ch;
     --control-height: 3rem;
     --line-height-writing: 2.25rem;
