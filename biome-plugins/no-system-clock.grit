@@ -1,0 +1,10 @@
+language js
+
+or {
+  `Date.now()`,
+  `new Date()`,
+  `Temporal.Now`
+} as $clock where {
+  not $filename <: r".*[/\\]clock\.ts$",
+  register_diagnostic(span=$clock, message="Take the time in as `now`. Only app/.server/clock.ts reads the system clock.")
+}

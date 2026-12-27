@@ -1,0 +1,53 @@
+import type { ReactNode } from "react";
+import {
+  isRouteErrorResponse,
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+} from "react-router";
+import type { Route } from "./+types/root";
+
+export function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const isMissingPage = isRouteErrorResponse(error) && error.status === 404;
+  const heading = isMissingPage ? "Page not found" : "Something went wrong";
+
+  return (
+    <main>
+      <title>{heading}</title>
+      <h1>{heading}</h1>
+      <p>
+        {isMissingPage
+          ? "Check the address, or start again from the home page."
+          : "Try again in a moment."}
+      </p>
+      <a href="/">Go to the home page</a>
+      {import.meta.env.DEV && error instanceof Error && (
+        <pre>{error.stack}</pre>
+      )}
+    </main>
+  );
+}
