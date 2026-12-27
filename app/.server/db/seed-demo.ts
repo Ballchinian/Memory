@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { auth } from "../auth.ts";
+import { isLocal } from "../read-env.ts";
 import { createCard } from "../services/create-card.ts";
 import { createTopic } from "../services/create-topic.ts";
 import { db } from "./client.ts";
@@ -9,8 +10,6 @@ export const demoLogin = {
   email: "demo@example.com",
   password: "demo-password-only",
 };
-
-const localHosts = ["localhost", "127.0.0.1", "[::1]"];
 
 const demoTopics = [
   {
@@ -36,7 +35,7 @@ const demoTopics = [
 ];
 
 export async function seedDemo(input: { databaseUrl: string; now: Date }) {
-  if (!localHosts.includes(new URL(input.databaseUrl).hostname)) {
+  if (!isLocal(input.databaseUrl)) {
     throw new Error("Demo data only goes into a local database");
   }
 

@@ -3,6 +3,8 @@ import { testEnv } from "./test-env.ts";
 
 const port = 4173;
 const baseURL = `http://localhost:${port}`;
+const startWithoutLeakCheck =
+  "node --import ./app/.server/testing/stub-leaked-passwords.ts node_modules/@react-router/serve/bin.cjs ./build/server/index.js";
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -12,8 +14,13 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "pnpm db:migrate && pnpm build && pnpm start",
+    command: `pnpm db:migrate && pnpm build && ${startWithoutLeakCheck}`,
     url: `${baseURL}/healthz`,
-    env: { ...testEnv, PORT: String(port), BETTER_AUTH_URL: baseURL },
+    env: {
+      ...testEnv,
+      PORT: String(port),
+      BETTER_AUTH_URL: baseURL,
+      TEST_CLOCK: "on",
+    },
   },
 });
