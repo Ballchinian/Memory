@@ -1,5 +1,6 @@
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import type { ReactNode } from "react";
+import { I18nProvider } from "react-aria-components";
 import {
   isRouteErrorResponse,
   Links,
@@ -25,7 +26,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
-        {children}
+        <I18nProvider locale={language}>{children}</I18nProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
