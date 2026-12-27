@@ -12,13 +12,13 @@ type TextFieldProps = Omit<AriaTextFieldProps, "className" | "children"> &
 
 export function TextField({
   label,
-  hint,
+  description,
   multiline = false,
   ...props
 }: TextFieldProps) {
   return (
     <AriaTextField {...props} className="field">
-      <FieldLayout label={label} {...(hint && { hint })}>
+      <FieldLayout label={label} {...(description && { description })}>
         {multiline ? (
           <TextArea className="field-control writing-area" />
         ) : (

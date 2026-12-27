@@ -8,7 +8,7 @@
     font-weight: 600;
   }
 
-  .field-hint {
+  .field-description {
     color: var(--color-ink-quiet);
     font-size: var(--text-small);
   }

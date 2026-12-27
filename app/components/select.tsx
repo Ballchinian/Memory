@@ -20,10 +20,10 @@ type SelectProps = Omit<
 > &
   FieldText & { options: Option[] };
 
-export function Select({ label, hint, options, ...props }: SelectProps) {
+export function Select({ label, description, options, ...props }: SelectProps) {
   return (
     <AriaSelect {...props} className="field">
-      <FieldLayout label={label} {...(hint && { hint })}>
+      <FieldLayout label={label} {...(description && { description })}>
         <Button className="field-control select-button">
           <SelectValue />
           <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8">

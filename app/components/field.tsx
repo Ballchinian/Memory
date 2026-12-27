@@ -2,19 +2,19 @@ import type { ReactNode } from "react";
 import { FieldError, Label, Text } from "react-aria-components";
 import "./field.css";
 
-export type FieldText = { label: string; hint?: string };
+export type FieldText = { label: string; description?: string };
 
 export function FieldLayout({
   label,
-  hint,
+  description,
   children,
 }: FieldText & { children: ReactNode }) {
   return (
     <>
       <Label className="field-label">{label}</Label>
-      {hint && (
-        <Text className="field-hint" slot="description">
-          {hint}
+      {description && (
+        <Text className="field-description" slot="description">
+          {description}
         </Text>
       )}
       {children}
