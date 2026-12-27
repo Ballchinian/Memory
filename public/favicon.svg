@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Memory site</title>
+  <rect width="32" height="32" rx="4" fill="#0b5a62" />
+  <path d="M7 10h18M7 16h18M7 22h10" stroke="#fff" stroke-width="3" />
+</svg>

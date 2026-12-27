@@ -1,6 +1,6 @@
 const tokenProperties = [
   "/color$/",
-  "/^background/",
+  "/^background(-color|-image)?$/",
   "/^border/",
   "/^outline/",
   "/^margin/",
@@ -30,7 +30,10 @@ export default {
   overrides: [
     {
       files: ["app/styles/tokens.css"],
-      rules: { "scale-unlimited/declaration-strict-value": null },
+      rules: {
+        "scale-unlimited/declaration-strict-value": null,
+        "custom-property-empty-line-before": null,
+      },
     },
   ],
 };

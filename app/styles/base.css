@@ -1,0 +1,49 @@
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body,
+  h1,
+  h2,
+  p,
+  ul {
+    margin: 0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  a {
+    color: var(--color-action);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--color-action-strong);
+  }
+
+  :focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-gap);
+  }
+}
