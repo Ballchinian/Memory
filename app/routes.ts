@@ -16,6 +16,8 @@ export default [
     layout("routes/main-pages.tsx", [
       route("today", "routes/today.tsx"),
       route("topics", "routes/topics.tsx"),
+      route("topics/:topicId", "routes/topic.tsx"),
+      route("topics/:topicId/cards/new", "routes/new-card.tsx"),
       route("settings", "routes/settings.tsx"),
     ]),
   ]),
