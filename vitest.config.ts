@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config";
-import { testDatabaseUrl } from "./test-database-url.ts";
+import { testEnv } from "./test-env.ts";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -18,7 +18,8 @@ export default defineConfig({
         test: {
           name: "database",
           include: ["app/**/*.db.test.ts"],
-          env: { DATABASE_URL: testDatabaseUrl },
+          env: testEnv,
+          globalSetup: "app/.server/testing/migrate-test-database.ts",
         },
       },
     ],
