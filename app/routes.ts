@@ -20,6 +20,7 @@ export default [
       route("topics/:topicId/cards/new", "routes/new-card.tsx"),
       route("settings", "routes/settings.tsx"),
     ]),
+    route("review", "routes/review.tsx"),
   ]),
   route("sign-out", "routes/sign-out.ts"),
   route("healthz", "routes/health.ts"),

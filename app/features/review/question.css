@@ -1,0 +1,7 @@
+@layer features {
+  .question {
+    font-size: var(--text-question);
+    line-height: 1.35;
+    white-space: pre-line;
+  }
+}

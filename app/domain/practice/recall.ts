@@ -20,7 +20,7 @@ export const recall: PracticeMethod<typeof content, typeof response> = {
   content,
   response,
   mark: (card, given) => ({
-    attempt: given.text,
+    attempt: given?.text ?? null,
     savedAnswer: card.answer,
   }),
 };

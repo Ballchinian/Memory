@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-export type Marking = { attempt: string; savedAnswer: string };
+export type Marking = { attempt: string | null; savedAnswer: string };
 
 export type PracticeMethod<
   Content extends z.ZodType,
@@ -8,5 +8,5 @@ export type PracticeMethod<
 > = {
   content: Content;
   response: Response;
-  mark(content: z.infer<Content>, response: z.infer<Response>): Marking;
+  mark(content: z.infer<Content>, response: z.infer<Response> | null): Marking;
 };

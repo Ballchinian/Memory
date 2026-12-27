@@ -1,0 +1,31 @@
+@layer features {
+  .ratings {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .ratings h3 {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: 600;
+  }
+
+  .rating-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .rating-buttons > * {
+    justify-self: stretch;
+  }
+
+  .ratings-help {
+    color: var(--color-ink-quiet);
+    font-size: var(--text-small);
+  }
+}
