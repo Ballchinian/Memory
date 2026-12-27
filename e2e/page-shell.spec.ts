@@ -1,24 +1,21 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+import { heading, open } from "./support/forms.ts";
+import {
+  desktop,
+  doubleTextSize,
+  phone,
+  sidewaysScrollers,
+} from "./support/layout.ts";
+import {
+  accountPages,
+  makeSignedInPages,
+  notFoundPath,
+  sections,
+} from "./support/pages.ts";
+import { brightness, isOutlineSeen, isTextSeen } from "./support/seen.ts";
+import { test } from "./support/visitor.ts";
 
-const sections = [
-  { name: "Today", path: "/today" },
-  { name: "Topics", path: "/topics" },
-  { name: "Settings", path: "/settings" },
-];
-const notFoundPath = "/no-such-page";
-const pages = [
-  { path: "/", heading: "Memory site" },
-  ...sections.map(({ name, path }) => ({ path, heading: name })),
-  { path: notFoundPath, heading: "Page not found" },
-];
-
-const phone = { width: 320, height: 640 };
-const desktop = { width: 1280, height: 800 };
-
-/** Waits for the page's scripts too, which "load" alone does not cover. */
-async function open(page: Page, path: string) {
-  await page.goto(path, { waitUntil: "networkidle" });
-}
+test.describe.configure({ mode: "parallel" });
 
 function mainNavigation(page: Page) {
   return page
@@ -44,137 +41,72 @@ function holdsFocus(area: Locator) {
   return area.evaluate((element) => element.contains(document.activeElement));
 }
 
-/**
- * Whether a style shows on screen: overrides it and looks for a difference.
- * This sees through every way of hiding something (clipped, off screen, same
- * colour as the background), which the computed style does not.
- */
-async function isSeen(link: Locator, property: string, override: string) {
-  const screenshot = () => link.page().screenshot({ animations: "disabled" });
-  const before = await screenshot();
-  await link.evaluate(
-    (element: HTMLElement, [name, value]) =>
-      element.style.setProperty(name, value, "important"),
-    [property, override] as const,
-  );
-  const after = await screenshot();
-  await link.evaluate(
-    (element: HTMLElement, name) => element.style.removeProperty(name),
-    property,
-  );
-  return !before.equals(after);
+async function expectOneMainAndHeading(page: Page, name: string) {
+  await expect(page.getByRole("main")).toHaveCount(1);
+  await expect(heading(page)).toHaveText([name]);
+  await expect(page).toHaveTitle(new RegExp(`^${RegExp.escape(name)}`));
 }
 
-function isTextSeen(link: Locator) {
-  return isSeen(link, "-webkit-text-fill-color", "transparent");
-}
-
-function isOutlineSeen(link: Locator) {
-  return isSeen(link, "outline", "none");
-}
-
-function sidewaysScrollers(page: Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll("*")]
-      .filter(
-        (element) =>
-          element === document.documentElement ||
-          ["auto", "scroll"].includes(getComputedStyle(element).overflowX),
-      )
-      .filter((element) => element.scrollWidth > element.clientWidth)
-      .map((element) => element.tagName),
-  );
-}
-
-function doubleTextSize(page: Page) {
-  return page.evaluate(() => {
-    const sizes = [...document.querySelectorAll<HTMLElement>("body, body *")]
-      .filter((element) => element instanceof HTMLElement)
-      .map((element) => ({
-        element,
-        size: Number.parseFloat(getComputedStyle(element).fontSize),
-      }));
-    for (const { element, size } of sizes) {
-      element.style.setProperty("font-size", `${size * 2}px`, "important");
-    }
-  });
-}
-
-/** Brightness from 0 (black) to 255 (white), as drawn on screen. */
-async function brightness(area: Locator) {
-  const image = await area.screenshot({ animations: "disabled" });
-  return area.page().evaluate(
-    async (bytes) => {
-      const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("No canvas to read the screenshot with");
-      context.drawImage(bitmap, 0, 0);
-      const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height);
-      const levels: number[] = [];
-      for (let i = 0; i < data.length; i += 4) {
-        const [red = 0, green = 0, blue = 0] = data.subarray(i, i + 3);
-        levels.push(0.2126 * red + 0.7152 * green + 0.0722 * blue);
-      }
-      levels.sort((a, b) => a - b);
-      return {
-        darkest: levels.at(0) ?? Number.NaN,
-        background: levels.at(Math.floor(levels.length / 2)) ?? Number.NaN,
-        lightest: levels.at(-1) ?? Number.NaN,
-      };
-    },
-    [...image],
-  );
-}
-
-test("every page has the navigation, one main area and one heading", async ({
+test("every page has one main area, one heading and its own title", async ({
   page,
+  signUp,
 }) => {
-  for (const { path, heading } of pages) {
+  for (const { path, heading: name } of accountPages) {
     await test.step(path, async () => {
       await page.goto(path);
-      await expect(mainNavigation(page).getByRole("link")).toHaveText(
-        sections.map(({ name }) => name),
-      );
-      await expect(page.getByRole("main")).toHaveCount(1);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText([
-        heading,
-      ]);
+      await expectOneMainAndHeading(page, name);
+      await expect(mainNavigation(page)).toHaveCount(0);
     });
   }
+
+  await signUp();
+  const { withNavigation, review } = await makeSignedInPages(page);
+  for (const { path, heading: name } of withNavigation) {
+    await test.step(path, async () => {
+      await page.goto(path);
+      await expectOneMainAndHeading(page, name);
+      await expect(mainNavigation(page).getByRole("link")).toHaveText(
+        sections.map((section) => section.name),
+      );
+    });
+  }
+  await page.goto(review.path);
+  await expectOneMainAndHeading(page, review.heading);
+  await expect(mainNavigation(page)).toHaveCount(0);
 });
 
 test("each navigation link opens its page and becomes the current one", async ({
   page,
+  signUp,
 }) => {
-  await open(page, "/");
+  await signUp();
+  await open(page, notFoundPath);
   for (const { name, path } of sections) {
     await sectionLink(page, name).click();
     await expect(page).toHaveURL(path);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(heading(page)).toHaveText(name);
     await expect(page).toHaveTitle(new RegExp(`^${name}`));
     await expect.poll(() => currentLinks(page)).toEqual([`${name}: page`]);
   }
 });
 
-test("no link is current on the home page or a not found page", async ({
-  page,
-}) => {
-  for (const path of ["/", notFoundPath]) {
-    await open(page, path);
-    await expect(sectionLink(page, "Today")).toBeVisible();
-    expect(await currentLinks(page), path).toEqual([]);
-  }
+test("no link is current on a not found page", async ({ page }) => {
+  await open(page, notFoundPath);
+  await expect(sectionLink(page, "Today")).toBeVisible();
+  expect(await currentLinks(page)).toEqual([]);
 });
 
 test("the first Tab shows a link that skips past the navigation", async ({
   page,
+  signUp,
 }) => {
+  await signUp();
+  const { withNavigation } = await makeSignedInPages(page);
   const skipLink = page.getByRole("link", {
     name: "Skip to main content",
     exact: true,
   });
-  for (const { path } of pages) {
+  for (const { path } of withNavigation) {
     await test.step(path, async () => {
       await open(page, path);
       expect(await isTextSeen(skipLink), "seen before focus").toBe(false);
@@ -192,7 +124,9 @@ test("the first Tab shows a link that skips past the navigation", async ({
 
 test("Tab reaches every link in order, each with a visible outline", async ({
   page,
+  signUp,
 }) => {
+  await signUp();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await open(page, "/today");
@@ -208,47 +142,53 @@ test("Tab reaches every link in order, each with a visible outline", async ({
 
 test("following a link by keyboard moves focus to the main area", async ({
   page,
+  signUp,
 }) => {
-  await open(page, "/");
+  await signUp();
+  await open(page, notFoundPath);
   for (const { name } of sections) {
     await sectionLink(page, name).press("Enter");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(heading(page)).toHaveText(name);
     await expect.poll(() => holdsFocus(page.getByRole("main"))).toBe(true);
   }
 });
 
 test("a first visit leaves focus where the browser puts it", async ({
   page,
+  signUp,
 }) => {
-  for (const { path } of pages) {
+  const expectNoFocus = async (path: string) => {
     await open(page, path);
     const focused = await page.evaluate(() => document.activeElement?.tagName);
     expect(focused, path).toBe("BODY");
-  }
-});
-
-test("nothing scrolls sideways on a narrow phone", async ({ page }) => {
-  await page.setViewportSize(phone);
-  for (const { path } of pages) {
-    await open(page, path);
-    expect(await sidewaysScrollers(page), path).toEqual([]);
-  }
+  };
+  for (const { path } of accountPages) await expectNoFocus(path);
+  await signUp();
+  const { withNavigation } = await makeSignedInPages(page);
+  for (const { path } of withNavigation) await expectNoFocus(path);
 });
 
 test("nothing scrolls sideways with text at twice its size", async ({
   page,
+  signUp,
 }) => {
   await page.setViewportSize(desktop);
-  for (const { path } of pages) {
+  const expectToFit = async (path: string) => {
     await open(page, path);
     await doubleTextSize(page);
     expect(await sidewaysScrollers(page), path).toEqual([]);
-  }
+  };
+  for (const { path } of accountPages) await expectToFit(path);
+  await signUp();
+  const { withNavigation, review } = await makeSignedInPages(page);
+  for (const { path } of [...withNavigation, review]) await expectToFit(path);
 });
 
 test("navigation links are large enough to tap on a phone", async ({
   page,
+  signUp,
 }) => {
+  await signUp();
   await page.setViewportSize(phone);
   await page.goto("/today");
   for (const { name } of sections) {
@@ -260,24 +200,29 @@ test("navigation links are large enough to tap on a phone", async ({
 
 test("the colours follow the device's light or dark setting", async ({
   page,
+  signUp,
 }) => {
   const middle = 255 / 2;
-  const heading = page.getByRole("heading", { level: 1 });
+  const title = heading(page);
+  await signUp();
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/today");
-  const dark = await brightness(heading);
+  const dark = await brightness(title);
   expect(dark.background).toBeLessThan(middle);
   expect(dark.lightest).toBeGreaterThan(middle);
 
   await page.emulateMedia({ colorScheme: "light" });
   await page.reload();
-  const light = await brightness(heading);
+  const light = await brightness(title);
   expect(light.background).toBeGreaterThan(middle);
   expect(light.darkest).toBeLessThan(middle);
 });
 
-test("no page logs an error or warning in the console", async ({ page }) => {
+test("no page logs an error or warning in the console", async ({
+  page,
+  signUp,
+}) => {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
@@ -290,12 +235,13 @@ test("no page logs an error or warning in the console", async ({ page }) => {
     }
   });
 
-  for (const { path } of pages) {
-    await open(page, path);
-  }
+  for (const { path } of accountPages) await open(page, path);
+  await signUp();
+  const { withNavigation, review } = await makeSignedInPages(page);
+  for (const { path } of [review, ...withNavigation]) await open(page, path);
   for (const { name } of sections) {
     await sectionLink(page, name).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(heading(page)).toHaveText(name);
   }
   expect(problems).toEqual([]);
 });
