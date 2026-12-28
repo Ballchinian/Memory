@@ -44,8 +44,8 @@ test("a visitor signs up with an emailed code after correcting mistakes", async 
   await expect(heading(page)).toHaveText("Today");
 
   await open(page, "/settings");
-  await expect(page.getByRole("button", { name: /Time zone/ })).toContainText(
-    "New York (America)",
+  await expect(page.getByRole("combobox", { name: /Time zone/ })).toHaveValue(
+    "America/New_York",
   );
 });
 

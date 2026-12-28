@@ -12,7 +12,7 @@ import {
   notFoundPath,
   sections,
 } from "./support/pages.ts";
-import { brightness, isOutlineSeen, isTextSeen } from "./support/seen.ts";
+import { brightness, isFocusRingSeen, isTextSeen } from "./support/seen.ts";
 import { test } from "./support/visitor.ts";
 
 test.describe.configure({ mode: "parallel" });
@@ -122,7 +122,7 @@ test("the first Tab shows a link that skips past the navigation", async ({
   }
 });
 
-test("Tab reaches every link in order, each with a visible outline", async ({
+test("Tab reaches every link in order, each with a visible focus ring", async ({
   page,
   signUp,
 }) => {
@@ -135,7 +135,7 @@ test("Tab reaches every link in order, each with a visible outline", async ({
       await page.keyboard.press("Tab");
       await expect(link).toBeFocused();
       const name = await link.textContent();
-      expect(await isOutlineSeen(link), `${name}, ${colorScheme}`).toBe(true);
+      expect(await isFocusRingSeen(link), `${name}, ${colorScheme}`).toBe(true);
     }
   }
 });

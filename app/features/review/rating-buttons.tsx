@@ -1,5 +1,5 @@
+import { SubmitButton } from "@ethannewiss/ui";
 import { useId } from "react";
-import { SubmitButton } from "~/components/form";
 import { type Rating, ratings } from "~/domain/scheduling/scheduler";
 import "./rating-buttons.css";
 
@@ -24,6 +24,7 @@ export function RatingButtons() {
         {ratings.map((rating, index) => (
           <SubmitButton
             data-key={index + 1}
+            fullWidth
             key={rating}
             name="rating"
             value={rating}

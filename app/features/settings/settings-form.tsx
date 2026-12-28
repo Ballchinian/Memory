@@ -1,5 +1,5 @@
-import { Form, type FormErrors, SubmitButton } from "~/components/form";
-import { Select } from "~/components/select";
+import { type FormErrors, Select, SubmitButton } from "@ethannewiss/ui";
+import { RouterForm } from "@ethannewiss/ui/react-router";
 
 type Option = { id: string; label: string };
 
@@ -13,7 +13,7 @@ type SettingsFormProps = {
 export function SettingsForm(props: SettingsFormProps) {
   const { settings, targetRecalls, timeZones, errors } = props;
   return (
-    <Form errors={errors}>
+    <RouterForm errors={errors}>
       <Select
         defaultValue={String(settings.targetRecall)}
         description="How much you want to remember when a card comes back. Higher means more reviews."
@@ -32,6 +32,6 @@ export function SettingsForm(props: SettingsFormProps) {
         options={timeZones}
       />
       <SubmitButton>Save settings</SubmitButton>
-    </Form>
+    </RouterForm>
   );
 }

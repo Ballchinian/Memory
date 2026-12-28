@@ -1,9 +1,9 @@
-import { Form, type FormErrors, SubmitButton } from "~/components/form";
-import { TextField } from "~/components/text-field";
+import { type FormErrors, SubmitButton, TextField } from "@ethannewiss/ui";
+import { RouterForm } from "@ethannewiss/ui/react-router";
 
 export function SignInForm({ errors }: { errors: FormErrors | undefined }) {
   return (
-    <Form errors={errors}>
+    <RouterForm errors={errors}>
       <TextField autoComplete="email" label="Email" name="email" type="email" />
       <TextField
         autoComplete="current-password"
@@ -12,6 +12,6 @@ export function SignInForm({ errors }: { errors: FormErrors | undefined }) {
         type="password"
       />
       <SubmitButton>Sign in</SubmitButton>
-    </Form>
+    </RouterForm>
   );
 }

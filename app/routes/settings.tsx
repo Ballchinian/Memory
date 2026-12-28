@@ -1,10 +1,11 @@
+import { SubmitButton } from "@ethannewiss/ui";
+import { RouterForm } from "@ethannewiss/ui/react-router";
 import { data } from "react-router";
 import { catchFormErrors } from "~/.server/form-errors";
 import { readFields } from "~/.server/read-fields";
 import { getSettings } from "~/.server/services/get-settings";
 import { updateSettings } from "~/.server/services/update-settings";
 import { signedInUser } from "~/.server/signed-in";
-import { Form, SubmitButton } from "~/components/form";
 import { PageHeading } from "~/components/page-heading";
 import { Status } from "~/components/status";
 import { targetRecalls } from "~/domain/scheduling/scheduler";
@@ -40,9 +41,9 @@ export default function Settings({
         errors={actionData?.errors}
         targetRecalls={targetRecalls}
       />
-      <Form action="/sign-out">
+      <RouterForm action="/sign-out">
         <SubmitButton variant="secondary">Sign out</SubmitButton>
-      </Form>
+      </RouterForm>
     </>
   );
 }

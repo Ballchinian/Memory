@@ -1,5 +1,6 @@
+import { SubmitButton } from "@ethannewiss/ui";
+import { RouterForm } from "@ethannewiss/ui/react-router";
 import { type KeyboardEvent, useEffect, useRef } from "react";
-import { Form, SubmitButton } from "~/components/form";
 import type { Marking } from "~/domain/practice/practice-method";
 import { HiddenFields } from "./hidden-fields";
 import { Question } from "./question";
@@ -31,7 +32,7 @@ export function CompareStep({ card, marking, review }: Comparison) {
       >
         {!isSkipped && <Answer heading="Your answer">{marking.attempt}</Answer>}
         <Answer heading="Saved answer">{marking.savedAnswer}</Answer>
-        <Form>
+        <RouterForm>
           <HiddenFields values={review} />
           <input name="intent" type="hidden" value="rate" />
           {isSkipped ? (
@@ -41,7 +42,7 @@ export function CompareStep({ card, marking, review }: Comparison) {
           ) : (
             <RatingButtons />
           )}
-        </Form>
+        </RouterForm>
       </section>
     </>
   );

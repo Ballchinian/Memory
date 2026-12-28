@@ -38,7 +38,7 @@
   .page-shell-nav a {
     display: block;
     padding-block: var(--space-2);
-    color: var(--color-ink);
+    color: var(--color-text);
     text-decoration: none;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.5em;

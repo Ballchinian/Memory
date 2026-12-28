@@ -1,6 +1,7 @@
+import { type FormErrors, SubmitButton } from "@ethannewiss/ui";
+import { RouterForm } from "@ethannewiss/ui/react-router";
 import { useState } from "react";
 import { Link } from "react-router";
-import { Form, type FormErrors, SubmitButton } from "~/components/form";
 import { Status } from "~/components/status";
 import type { PracticeMethodId } from "~/domain/practice/methods";
 import { cardFields } from "./card-fields";
@@ -27,10 +28,10 @@ export function NewCard({ topic, method, savedCardId, errors }: NewCardProps) {
           <span key={savedCardId}>Card saved. It's due now.</span>
         )}
       </Status>
-      <Form errors={errors} key={lastSavedId}>
+      <RouterForm errors={errors} key={lastSavedId}>
         <Fields autoFocus={lastSavedId !== undefined} />
         <SubmitButton>Save card</SubmitButton>
-      </Form>
+      </RouterForm>
     </>
   );
 }

@@ -1,7 +1,7 @@
+import { TextField } from "@ethannewiss/ui";
 import { data, Link, redirect } from "react-router";
 import { continueCodeFlow } from "~/.server/account/code-flow";
 import { sendSignedInToToday } from "~/.server/signed-in";
-import { TextField } from "~/components/text-field";
 import { newAccountForm } from "~/domain/account";
 import { AccountPage } from "~/features/account/account-page";
 import { BrowserTimeZone } from "~/features/account/browser-time-zone";
