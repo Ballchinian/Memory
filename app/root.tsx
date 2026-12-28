@@ -17,7 +17,7 @@ import "./styles/index.css";
 
 const language = "en-GB";
 // Pages load their stylesheets in any order, so the first line sets who wins.
-const layerOrder = "@layer tokens, base, components, features;";
+const layerOrder = "@layer tokens, base, ui, components, features;";
 
 export function Layout({ children }: { children: ReactNode }) {
   useFocusOnNewPage();

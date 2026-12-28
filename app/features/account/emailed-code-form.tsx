@@ -1,7 +1,7 @@
+import { type FormErrors, SubmitButton, TextField } from "@ethannewiss/ui";
+import { RouterForm } from "@ethannewiss/ui/react-router";
 import type { ReactNode } from "react";
-import { Form, type FormErrors, SubmitButton } from "~/components/form";
 import { Status } from "~/components/status";
-import { TextField } from "~/components/text-field";
 
 type EmailedCodeFormProps = {
   answer:
@@ -24,7 +24,7 @@ export function EmailedCodeForm(props: EmailedCodeFormProps) {
   return (
     <>
       <Status>{answer.sentAgain && "We sent another code."}</Status>
-      <Form errors={answer.errors}>
+      <RouterForm errors={answer.errors}>
         {email}
         <TextField
           autoComplete="one-time-code"
@@ -38,20 +38,20 @@ export function EmailedCodeForm(props: EmailedCodeFormProps) {
         <SubmitButton name="intent" value="finish">
           {finishLabel}
         </SubmitButton>
-      </Form>
-      <Form>
+      </RouterForm>
+      <RouterForm>
         {email}
         <SubmitButton name="intent" value="send-again" variant="secondary">
           Send a new code
         </SubmitButton>
-      </Form>
+      </RouterForm>
     </>
   );
 }
 
 function EmailStep({ errors }: { errors: FormErrors | undefined }) {
   return (
-    <Form errors={errors}>
+    <RouterForm errors={errors}>
       <TextField
         autoComplete="email"
         description="We'll send a code to this address."
@@ -62,6 +62,6 @@ function EmailStep({ errors }: { errors: FormErrors | undefined }) {
       <SubmitButton name="intent" value="send">
         Send code
       </SubmitButton>
-    </Form>
+    </RouterForm>
   );
 }

@@ -1,32 +1,31 @@
 import type { Locator } from "@playwright/test";
 
 /**
- * Whether a style shows on screen: overrides it and looks for a difference.
+ * Whether some styles show on screen: overrides them and looks for a difference.
  * This sees through every way of hiding something (clipped, off screen, same
  * colour as the background), which the computed style does not.
  */
-async function isSeen(link: Locator, property: string, override: string) {
+async function isSeen(link: Locator, overrides: Record<string, string>) {
   const screenshot = () => link.page().screenshot({ animations: "disabled" });
   const before = await screenshot();
-  await link.evaluate(
-    (element: HTMLElement, [name, value]) =>
-      element.style.setProperty(name, value, "important"),
-    [property, override] as const,
-  );
+  await link.evaluate((element: HTMLElement, styles) => {
+    for (const [name, value] of Object.entries(styles)) {
+      element.style.setProperty(name, value, "important");
+    }
+  }, overrides);
   const after = await screenshot();
-  await link.evaluate(
-    (element: HTMLElement, name) => element.style.removeProperty(name),
-    property,
-  );
+  await link.evaluate((element: HTMLElement, styles) => {
+    for (const name of Object.keys(styles)) element.style.removeProperty(name);
+  }, overrides);
   return !before.equals(after);
 }
 
 export function isTextSeen(link: Locator) {
-  return isSeen(link, "-webkit-text-fill-color", "transparent");
+  return isSeen(link, { "-webkit-text-fill-color": "transparent" });
 }
 
-export function isOutlineSeen(link: Locator) {
-  return isSeen(link, "outline", "none");
+export function isFocusRingSeen(link: Locator) {
+  return isSeen(link, { outline: "none", "box-shadow": "none" });
 }
 
 /** Brightness from 0 (black) to 255 (white), as drawn on screen. */

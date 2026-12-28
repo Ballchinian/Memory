@@ -1,5 +1,5 @@
+import { TextField } from "@ethannewiss/ui";
 import type { ComponentType, KeyboardEvent } from "react";
-import { TextField } from "~/components/text-field";
 import type { PracticeMethodId } from "~/domain/practice/methods";
 
 type AnswerFieldsProps = { questionId: string };

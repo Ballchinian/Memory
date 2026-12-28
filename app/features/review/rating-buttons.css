@@ -20,12 +20,8 @@
     gap: var(--space-3);
   }
 
-  .rating-buttons > * {
-    justify-self: stretch;
-  }
-
   .ratings-help {
-    color: var(--color-ink-quiet);
+    color: var(--color-text-quiet);
     font-size: var(--text-small);
   }
 }

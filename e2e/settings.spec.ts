@@ -3,11 +3,7 @@ import { button, open } from "./support/forms.ts";
 import { test } from "./support/visitor.ts";
 
 function select(page: Page, label: RegExp) {
-  return page.getByRole("button", { name: label });
-}
-
-function option(page: Page, name: string) {
-  return page.getByRole("option", { name, exact: true });
+  return page.getByRole("combobox", { name: label });
 }
 
 test("settings start from sign-up, and changes are kept", async ({
@@ -18,22 +14,21 @@ test("settings start from sign-up, and changes are kept", async ({
   await open(page, "/settings");
   const targetRecall = select(page, /Target recall/);
   const timeZone = select(page, /Time zone/);
-  await expect(targetRecall).toContainText("90%");
-  await expect(timeZone).toContainText("London (Europe)");
+  await expect(targetRecall).toHaveValue("0.9");
+  await expect(timeZone).toHaveValue("Europe/London");
 
-  await targetRecall.click();
-  await expect(page.getByRole("option").first()).toHaveText("85%");
-  await expect(page.getByRole("option").last()).toHaveText("97%");
-  await option(page, "97%").click();
-  await timeZone.click();
-  await option(page, "New York (America)").click();
+  const recalls = targetRecall.getByRole("option");
+  await expect(recalls.first()).toHaveText("85%");
+  await expect(recalls.last()).toHaveText("97%");
+  await targetRecall.selectOption("97%");
+  await timeZone.selectOption("New York (America)");
   await button(page, "Save settings").click();
   await expect(page.getByRole("status")).toHaveText("Settings saved.");
 
   await open(page, "/today");
   await open(page, "/settings");
-  await expect(targetRecall).toContainText("97%");
-  await expect(timeZone).toContainText("New York (America)");
+  await expect(targetRecall).toHaveValue("0.97");
+  await expect(timeZone).toHaveValue("America/New_York");
 });
 
 test("signing out closes the private pages", async ({ page, signUp }) => {

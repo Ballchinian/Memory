@@ -1,9 +1,9 @@
-import { Form, type FormErrors, SubmitButton } from "~/components/form";
-import { TextField } from "~/components/text-field";
+import { type FormErrors, SubmitButton, TextField } from "@ethannewiss/ui";
+import { RouterForm } from "@ethannewiss/ui/react-router";
 
 export function TopicForm({ errors }: { errors: FormErrors | undefined }) {
   return (
-    <Form errors={errors}>
+    <RouterForm errors={errors}>
       <TextField
         autoComplete="off"
         description="For example, European capitals"
@@ -11,6 +11,6 @@ export function TopicForm({ errors }: { errors: FormErrors | undefined }) {
         name="name"
       />
       <SubmitButton>Create topic</SubmitButton>
-    </Form>
+    </RouterForm>
   );
 }

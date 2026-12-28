@@ -1,5 +1,6 @@
+import { type FormErrors, SubmitButton } from "@ethannewiss/ui";
+import { RouterForm } from "@ethannewiss/ui/react-router";
 import { useEffect, useId, useRef } from "react";
-import { Form, type FormErrors, SubmitButton } from "~/components/form";
 import { answerFields } from "./answer-fields";
 import { HiddenFields } from "./hidden-fields";
 import { Question } from "./question";
@@ -25,7 +26,7 @@ export function AnswerStep({ card, errors }: AnswerStepProps) {
   return (
     <>
       <Question id={questionId}>{card.question}</Question>
-      <Form errors={errors} onSend={addDuration}>
+      <RouterForm errors={errors} onSend={addDuration}>
         <HiddenFields
           values={{ cardId: card.cardId, revision: card.revision }}
         />
@@ -38,7 +39,7 @@ export function AnswerStep({ card, errors }: AnswerStepProps) {
             I don't know
           </SubmitButton>
         </div>
-      </Form>
+      </RouterForm>
     </>
   );
 }

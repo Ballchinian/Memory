@@ -1,4 +1,4 @@
-import { TextField } from "~/components/text-field";
+import { TextField } from "@ethannewiss/ui";
 import { minPasswordLength } from "~/domain/account";
 
 export function NewPasswordField({ label }: { label: string }) {
