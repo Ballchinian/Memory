@@ -1,5 +1,5 @@
-import { type FormErrors, SubmitButton } from "@ethannewiss/ui";
-import { RouterForm } from "@ethannewiss/ui/react-router";
+import { type FormErrors, SubmitButton } from "@ethannewiss/ui-react";
+import { RouterForm } from "@ethannewiss/ui-react/react-router";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Status } from "~/components/status";

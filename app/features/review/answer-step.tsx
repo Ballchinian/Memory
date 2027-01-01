@@ -1,5 +1,5 @@
-import { type FormErrors, SubmitButton } from "@ethannewiss/ui";
-import { RouterForm } from "@ethannewiss/ui/react-router";
+import { type FormErrors, SubmitButton } from "@ethannewiss/ui-react";
+import { RouterForm } from "@ethannewiss/ui-react/react-router";
 import { useEffect, useId, useRef } from "react";
 import { answerFields } from "./answer-fields";
 import { HiddenFields } from "./hidden-fields";

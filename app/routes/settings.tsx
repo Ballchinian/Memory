@@ -1,5 +1,5 @@
-import { SubmitButton } from "@ethannewiss/ui";
-import { RouterForm } from "@ethannewiss/ui/react-router";
+import { SubmitButton } from "@ethannewiss/ui-react";
+import { RouterForm } from "@ethannewiss/ui-react/react-router";
 import { data } from "react-router";
 import { catchFormErrors } from "~/.server/form-errors";
 import { readFields } from "~/.server/read-fields";

@@ -1,4 +1,4 @@
-import { SubmitButton } from "@ethannewiss/ui";
+import { SubmitButton } from "@ethannewiss/ui-react";
 import { useId } from "react";
 import { type Rating, ratings } from "~/domain/scheduling/scheduler";
 import "./rating-buttons.css";

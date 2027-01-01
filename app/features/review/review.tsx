@@ -1,5 +1,5 @@
-import { FormError, type FormErrors } from "@ethannewiss/ui";
-import { ButtonLink } from "@ethannewiss/ui/react-router";
+import { FormError, type FormErrors } from "@ethannewiss/ui-react";
+import { ButtonLink } from "@ethannewiss/ui-react/react-router";
 import { PageHeading } from "~/components/page-heading";
 import { Status } from "~/components/status";
 import { AnswerStep } from "./answer-step";

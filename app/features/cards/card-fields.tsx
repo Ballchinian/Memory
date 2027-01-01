@@ -1,4 +1,4 @@
-import { TextField } from "@ethannewiss/ui";
+import { TextField } from "@ethannewiss/ui-react";
 import type { ComponentType } from "react";
 import type { PracticeMethodId } from "~/domain/practice/methods";
 
