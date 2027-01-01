@@ -1,4 +1,4 @@
-import { ButtonLink } from "@ethannewiss/ui/react-router";
+import { ButtonLink } from "@ethannewiss/ui-react/react-router";
 import { RuledList } from "~/components/ruled-list";
 
 type TopicCardsProps = {

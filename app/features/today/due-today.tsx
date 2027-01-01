@@ -1,4 +1,4 @@
-import { ButtonLink } from "@ethannewiss/ui/react-router";
+import { ButtonLink } from "@ethannewiss/ui-react/react-router";
 
 type DueTodayProps = { dueCount: number; hasTopics: boolean };
 

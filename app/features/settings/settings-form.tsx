@@ -1,5 +1,5 @@
-import { type FormErrors, Select, SubmitButton } from "@ethannewiss/ui";
-import { RouterForm } from "@ethannewiss/ui/react-router";
+import { type FormErrors, Select, SubmitButton } from "@ethannewiss/ui-react";
+import { RouterForm } from "@ethannewiss/ui-react/react-router";
 
 type Option = { id: string; label: string };
 

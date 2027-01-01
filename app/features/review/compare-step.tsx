@@ -1,5 +1,5 @@
-import { SubmitButton } from "@ethannewiss/ui";
-import { RouterForm } from "@ethannewiss/ui/react-router";
+import { SubmitButton } from "@ethannewiss/ui-react";
+import { RouterForm } from "@ethannewiss/ui-react/react-router";
 import { type KeyboardEvent, useEffect, useRef } from "react";
 import type { Marking } from "~/domain/practice/practice-method";
 import { HiddenFields } from "./hidden-fields";
