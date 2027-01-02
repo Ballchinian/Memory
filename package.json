@@ -2,7 +2,6 @@
   "name": "memory-site",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "^26.0.0"
   },
@@ -15,9 +14,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env app/.server/scripts/migrate.ts",
     "db:seed": "node --env-file-if-exists=.env app/.server/scripts/seed.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "check": "npm run typecheck && npm run lint && npm run test",
     "typecheck": "react-router typegen && tsc",
-    "lint": "pnpm lint:code && pnpm lint:css && pnpm lint:imports",
+    "lint": "npm run lint:code && npm run lint:css && npm run lint:imports",
     "lint:code": "biome check .",
     "lint:css": "stylelint \"app/**/*.css\" --allow-empty-input",
     "lint:imports": "depcruise app --config dependency-cruiser.config.js",
@@ -62,5 +61,13 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
+  },
+  "allowScripts": {
+    "esbuild": false
   }
 }
