@@ -67,6 +67,13 @@ export default {
       from: {},
       to: { couldNotResolve: true, pathNot: "\\+types/" },
     },
+    {
+      name: "undeclared-package",
+      severity: "error",
+      comment: "npm also installs packages that package.json doesn't list.",
+      from: {},
+      to: { dependencyTypes: ["npm-no-pkg", "npm-unknown"] },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },
