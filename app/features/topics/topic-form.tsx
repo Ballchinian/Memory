@@ -5,16 +5,23 @@ import {
 } from "@ethannewiss/ui-react";
 import { RouterForm } from "@ethannewiss/ui-react/react-router";
 
-export function TopicForm({ errors }: { errors: FormErrors | undefined }) {
+type TopicFormProps = {
+  errors: FormErrors | undefined;
+  submitLabel: string;
+  name?: string;
+};
+
+export function TopicForm({ errors, submitLabel, name = "" }: TopicFormProps) {
   return (
     <RouterForm errors={errors}>
       <TextField
         autoComplete="off"
+        defaultValue={name}
         description="For example, European capitals"
         label="Topic name"
         name="name"
       />
-      <SubmitButton>Create topic</SubmitButton>
+      <SubmitButton>{submitLabel}</SubmitButton>
     </RouterForm>
   );
 }

@@ -1,11 +1,25 @@
 import { expect, it } from "vitest";
+import { updateCard } from "../services/update-card.ts";
 import { updateSettings } from "../services/update-settings.ts";
 import {
+  makeCard,
   makeReviewedCard,
+  makeUser,
+  noon,
   savedReviews,
   savedSchedule,
 } from "../testing/fixtures.ts";
 import { pool } from "./client.ts";
+
+function edit({ userId, cardId }: { userId: string; cardId: string }) {
+  return updateCard({
+    userId,
+    cardId,
+    content: { question: "Capital of Peru?", answer: "Lima" },
+    startAgain: false,
+    now: noon,
+  });
+}
 
 it.each([
   "rating = 'easy'",
@@ -43,6 +57,28 @@ it.each(["reviews", "cards", "topics"] as const)(
   },
 );
 
+it.each([
+  `UPDATE card_versions SET content = '{"question":"Q?","answer":"A"}'`,
+  "DELETE FROM card_versions",
+])("a saved wording can't be changed with %s", async (statement) => {
+  const userId = await makeUser();
+  const { id: cardId } = await makeCard(userId);
+  await edit({ userId, cardId });
+
+  // Version 1 is neither current nor reviewed, so no foreign key protects it.
+  await expect(
+    pool.query(`${statement} WHERE card_id = $1 AND version = 1`, [cardId]),
+  ).rejects.toThrow();
+
+  const { rows } = await pool.query(
+    "SELECT content FROM card_versions WHERE card_id = $1 AND version = 1",
+    [cardId],
+  );
+  expect(rows).toEqual([
+    { content: { question: "Capital of France?", answer: "Paris" } },
+  ]);
+});
+
 it("reviews can't be deleted all at once with TRUNCATE", async () => {
   const client = await pool.connect();
   try {
@@ -57,6 +93,7 @@ it("reviews can't be deleted all at once with TRUNCATE", async () => {
 it("deleting a user deletes all of theirs and nothing of anyone else's", async () => {
   const leaving = await makeReviewedCard();
   const staying = await makeReviewedCard();
+  await edit({ userId: leaving.userId, cardId: leaving.card.id });
   const stayingReviews = await savedReviews(staying.card.id);
   const stayingSchedule = await savedSchedule(staying.card.id);
   await updateSettings({
@@ -70,6 +107,7 @@ it("deleting a user deletes all of theirs and nothing of anyone else's", async (
     `SELECT user_id FROM user_settings WHERE user_id = $1
      UNION ALL SELECT user_id FROM topics WHERE user_id = $1
      UNION ALL SELECT user_id FROM cards WHERE user_id = $1
+     UNION ALL SELECT user_id FROM card_versions WHERE user_id = $1
      UNION ALL SELECT user_id FROM card_schedules WHERE user_id = $1
      UNION ALL SELECT user_id FROM reviews WHERE user_id = $1`,
     [leaving.userId],

@@ -5,7 +5,7 @@ import { currentTime } from "~/.server/clock";
 import { catchFormErrors } from "~/.server/form-errors";
 import { readFields } from "~/.server/read-fields";
 import { checkAnswer } from "~/.server/services/check-answer";
-import { StaleReviewError } from "~/.server/services/errors";
+import { NotFoundError, StaleReviewError } from "~/.server/services/errors";
 import { getSettings } from "~/.server/services/get-settings";
 import { listDueCards } from "~/.server/services/list-due-cards";
 import { recordReview } from "~/.server/services/record-review";
@@ -60,7 +60,7 @@ async function compareAnswer(sent: Sent): Promise<ReviewTurn> {
   const card = (await listDueCards({ userId, now })).find(
     (due) => due.cardId === cardId && due.revision === revision,
   );
-  if (!card) return { step: "reviewed-elsewhere" };
+  if (!card) return { step: "changed-elsewhere" };
 
   const isSkipped = fields.intent === "skip";
   const response = isSkipped ? null : fields;
@@ -96,10 +96,12 @@ async function saveRating({ userId, now, fields }: Sent): Promise<ReviewTurn> {
       response: isSkipped ? null : fields,
     });
     const nextDue = { dueAt, duePrecision, now, timeZone };
-    return { step: "saved", reviewId: rated.reviewId, nextDue };
+    const { cardId, reviewId } = rated;
+    return { step: "saved", cardId, reviewId, nextDue };
   } catch (error) {
-    if (error instanceof StaleReviewError)
-      return { step: "reviewed-elsewhere" };
+    if (error instanceof StaleReviewError || error instanceof NotFoundError) {
+      return { step: "changed-elsewhere" };
+    }
     throw error;
   }
 }

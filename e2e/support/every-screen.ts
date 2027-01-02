@@ -3,10 +3,11 @@ import {
   answerField,
   comparison,
   createTopic,
+  openCardEditor,
   startReview,
   writeCard,
 } from "./cards.ts";
-import { button, field, heading, link, open } from "./forms.ts";
+import { button, dialog, field, heading, link, open } from "./forms.ts";
 import { notFoundPath } from "./pages.ts";
 import { newCode, newPerson } from "./people.ts";
 
@@ -88,11 +89,35 @@ async function visitTopics(page: Page, check: Check) {
   await check("write a card, saved");
   await open(page, topicPath);
   await check("topic");
+  await visitEditing(page, check, topicPath);
   await open(page, "/topics");
   await check("topics");
   await open(page, "/today");
   await check("today, cards due");
   await visitSettings(page, check);
+}
+
+async function visitEditing(page: Page, check: Check, topicPath: string) {
+  await openCardEditor(page, topicPath, "What is the capital of France?");
+  await check("edit card");
+  await field(page, "Question").fill("");
+  await field(page, "Your answer").fill("");
+  await button(page, "Save changes").click();
+  await expect(field(page, "Question")).toBeFocused();
+  await check("edit card, refused");
+  await button(page, "Delete card").click();
+  await expect(dialog(page, "Delete this card?")).toBeVisible();
+  await check("edit card, deleting");
+
+  await open(page, `${topicPath}/edit`);
+  await check("edit topic");
+  await field(page, "Topic name").fill("");
+  await button(page, "Save changes").click();
+  await expect(field(page, "Topic name")).toBeFocused();
+  await check("edit topic, refused");
+  await button(page, "Delete topic").click();
+  await expect(dialog(page, "Delete this topic?")).toBeVisible();
+  await check("edit topic, deleting");
 }
 
 async function writeCapitals(page: Page, topicPath: string, of: string[]) {

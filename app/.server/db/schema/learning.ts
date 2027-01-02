@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import {
   check,
   foreignKey,
@@ -6,6 +6,8 @@ import {
   integer,
   jsonb,
   pgTable,
+  pgView,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -31,6 +33,7 @@ export const topics = pgTable(
     userId: ownerId(),
     name: text("name").notNull(),
     createdAt: instant("created_at").defaultNow().notNull(),
+    hiddenAt: instant("hidden_at"),
   },
   (table) => [unique().on(table.userId, table.id)],
 );
@@ -42,8 +45,9 @@ export const cards = pgTable(
     userId: ownerId(),
     topicId: uuid("topic_id").notNull(),
     method: text("method").$type<PracticeMethodId>().notNull(),
-    content: jsonb("content").notNull(),
+    version: integer("version").default(1).notNull(),
     createdAt: instant("created_at").defaultNow().notNull(),
+    hiddenAt: instant("hidden_at"),
   },
   (table) => [
     unique().on(table.userId, table.id),
@@ -53,6 +57,53 @@ export const cards = pgTable(
       foreignColumns: [topics.userId, topics.id],
     }).onDelete("cascade"),
   ],
+);
+
+export const cardVersions = pgTable(
+  "card_versions",
+  {
+    userId: ownerId(),
+    cardId: uuid("card_id").notNull(),
+    version: integer("version").notNull(),
+    content: jsonb("content").notNull(),
+    createdAt: instant("created_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.cardId, table.version] }),
+    foreignKey({
+      columns: [table.userId, table.cardId],
+      foreignColumns: [cards.userId, cards.id],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const visibleTopics = pgView("visible_topics").as((query) =>
+  query.select().from(topics).where(isNull(topics.hiddenAt)),
+);
+
+export const visibleCards = pgView("visible_cards").as((query) =>
+  query
+    .select({
+      id: cards.id,
+      userId: cards.userId,
+      topicId: cards.topicId,
+      topicName: sql<string>`${topics.name}`.as("topic_name"),
+      method: cards.method,
+      version: cards.version,
+      content: cardVersions.content,
+      createdAt: cards.createdAt,
+    })
+    .from(cards)
+    .innerJoin(topics, eq(topics.id, cards.topicId))
+    .innerJoin(
+      cardVersions,
+      and(
+        eq(cardVersions.userId, cards.userId),
+        eq(cardVersions.cardId, cards.id),
+        eq(cardVersions.version, cards.version),
+      ),
+    )
+    .where(and(isNull(cards.hiddenAt), isNull(topics.hiddenAt))),
 );
 
 export const cardSchedules = pgTable(
@@ -84,6 +135,7 @@ export const reviews = pgTable(
     id: uuid("id").primaryKey(),
     userId: ownerId(),
     cardId: uuid("card_id").notNull(),
+    cardVersion: integer("card_version").notNull(),
     reviewedAt: instant("reviewed_at").notNull(),
     response: jsonb("response"),
     rating: text("rating", { enum: ratings }).notNull(),
@@ -95,6 +147,15 @@ export const reviews = pgTable(
     foreignKey({
       columns: [table.userId, table.cardId],
       foreignColumns: [cards.userId, cards.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "reviews_card_version_fk",
+      columns: [table.userId, table.cardId, table.cardVersion],
+      foreignColumns: [
+        cardVersions.userId,
+        cardVersions.cardId,
+        cardVersions.version,
+      ],
     }).onDelete("cascade"),
     check(
       "reviews_rating",

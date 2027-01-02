@@ -1,0 +1,11 @@
+@layer features {
+  .topic-card {
+    display: flex;
+    gap: var(--space-4);
+    justify-content: space-between;
+  }
+
+  .topic-card > span {
+    min-width: 0;
+  }
+}

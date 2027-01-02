@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 import { pool } from "../db/client.ts";
 import {
@@ -10,26 +9,19 @@ import {
   savedReviews,
   savedSchedule,
 } from "../testing/fixtures.ts";
+import { expectSameNotFound } from "../testing/not-found.ts";
 import { createTopic } from "./create-topic.ts";
-import { NotFoundError } from "./errors.ts";
+import { getCard } from "./get-card.ts";
 import { getSettings } from "./get-settings.ts";
 import { getTopic } from "./get-topic.ts";
+import { hideCard } from "./hide-card.ts";
+import { hideTopic } from "./hide-topic.ts";
 import { listDueCards } from "./list-due-cards.ts";
 import { listTopics } from "./list-topics.ts";
 import { recordReview } from "./record-review.ts";
+import { renameTopic } from "./rename-topic.ts";
+import { updateCard } from "./update-card.ts";
 import { updateSettings } from "./update-settings.ts";
-
-async function expectSameNotFound(
-  attempt: (id: string) => Promise<unknown>,
-  someoneElsesId: string,
-) {
-  const messageFor = async (id: string) => {
-    const error = await attempt(id).catch((reason: unknown) => reason);
-    expect(error).toBeInstanceOf(NotFoundError);
-    return String(error).replaceAll(id, "id");
-  };
-  expect(await messageFor(someoneElsesId)).toBe(await messageFor(randomUUID()));
-}
 
 it("lists only the user's own topics and due cards", async () => {
   const [mine, theirs] = [await makeUser(), await makeUser()];
@@ -77,6 +69,50 @@ it("adds no card to someone else's topic, as if it did not exist", async () => {
     ...topic,
     cards: [],
   });
+});
+
+it.each<
+  [string, (ids: { userId: string; topicId: string }) => Promise<unknown>]
+>([
+  ["rename", (ids) => renameTopic({ ...ids, name: "Mine now" })],
+  ["delete", (ids) => hideTopic({ ...ids, now: noon })],
+])("can't %s someone else's topic", async (_, change) => {
+  const [mine, theirs] = [await makeUser(), await makeUser()];
+  const topic = await createTopic({ userId: theirs, name: "Private" });
+
+  await expectSameNotFound(
+    (topicId) => change({ userId: mine, topicId }),
+    topic.id,
+  );
+
+  expect(await listTopics({ userId: theirs })).toEqual([topic]);
+});
+
+it.each<
+  [string, (ids: { userId: string; cardId: string }) => Promise<unknown>]
+>([
+  ["open", getCard],
+  [
+    "edit",
+    (ids) =>
+      updateCard({
+        ...ids,
+        content: { question: "Mine now?", answer: "Yes" },
+        startAgain: true,
+        now: noon,
+      }),
+  ],
+  ["delete", (ids) => hideCard({ ...ids, now: noon })],
+])("can't %s someone else's card", async (_, use) => {
+  const [mine, theirs] = [await makeUser(), await makeUser()];
+  const card = await makeCard(theirs);
+  const before = await savedSchedule(card.id);
+
+  await expectSameNotFound((cardId) => use({ userId: mine, cardId }), card.id);
+
+  const { cards } = await getTopic({ userId: theirs, topicId: card.topicId });
+  expect(cards).toEqual([card]);
+  expect(await savedSchedule(card.id)).toEqual(before);
 });
 
 it.each([
@@ -167,9 +203,10 @@ it("can't point a review at another user's card with SQL", async () => {
   const copyReviewAs = (userId: string) =>
     pool.query(
       `INSERT INTO reviews
-         (id, user_id, card_id, reviewed_at, response, rating, duration_ms, log)
-       SELECT gen_random_uuid(), $1, card_id, reviewed_at + interval '1 minute',
-         response, rating, duration_ms, log
+         (id, user_id, card_id, card_version, reviewed_at, response,
+          rating, duration_ms, log)
+       SELECT gen_random_uuid(), $1, card_id, card_version,
+         reviewed_at + interval '1 minute', response, rating, duration_ms, log
        FROM reviews WHERE id = $2`,
       [userId, theirs.input.reviewId],
     );

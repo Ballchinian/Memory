@@ -10,15 +10,19 @@ import type {
   Rating,
 } from "../../domain/scheduling/scheduler.ts";
 import { db } from "../db/client.ts";
-import { cardSchedules, cards, reviews } from "../db/schema/index.ts";
-import { NotFoundError, StaleReviewError } from "./errors.ts";
+import { cardSchedules, reviews } from "../db/schema/index.ts";
+import { StaleReviewError } from "./errors.ts";
 import { getSettings } from "./get-settings.ts";
+import {
+  type CardOwner,
+  lockCard,
+  ownedSchedule,
+  type Transaction,
+} from "./lock-card.ts";
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type Owner = { userId: string; cardId: string };
 type NextDue = Pick<CardSchedule, "dueAt" | "duePrecision">;
 
-export type ReviewInput = Owner & {
+export type ReviewInput = CardOwner & {
   reviewId: string;
   revision: number;
   response: unknown;
@@ -35,12 +39,17 @@ export async function recordReview(input: ReviewInput): Promise<NextDue> {
   const settings = await getSettings({ userId });
 
   return db.transaction(async (tx) => {
-    const { method, schedule } = await lockCard(tx, { userId, cardId });
+    const { method, version, schedule } = await lockCard(tx, {
+      userId,
+      cardId,
+    });
 
     const recorded = await findRecorded(tx, { userId, cardId, reviewId });
     if (recorded) return recorded;
     if (schedule.revision !== input.revision) {
-      throw new StaleReviewError("This card was reviewed after it was shown");
+      throw new StaleReviewError(
+        "This card was reviewed or edited after it was shown",
+      );
     }
 
     const response = readResponse({ method, response: input.response, rating });
@@ -49,6 +58,7 @@ export async function recordReview(input: ReviewInput): Promise<NextDue> {
       id: reviewId,
       userId,
       cardId,
+      cardVersion: version,
       reviewedAt: now,
       response,
       rating,
@@ -66,27 +76,9 @@ export async function recordReview(input: ReviewInput): Promise<NextDue> {
   });
 }
 
-function ownedSchedule({ userId, cardId }: Owner) {
-  return and(
-    eq(cardSchedules.cardId, cardId),
-    eq(cardSchedules.userId, userId),
-  );
-}
-
-async function lockCard(tx: Transaction, owner: Owner) {
-  const [found] = await tx
-    .select({ method: cards.method, schedule: cardSchedules })
-    .from(cardSchedules)
-    .innerJoin(cards, eq(cards.id, cardSchedules.cardId))
-    .where(ownedSchedule(owner))
-    .for("update", { of: cardSchedules });
-  if (!found) throw new NotFoundError("There is no such card");
-  return found;
-}
-
 async function findRecorded(
   tx: Transaction,
-  { userId, cardId, reviewId }: Owner & { reviewId: string },
+  { userId, cardId, reviewId }: CardOwner & { reviewId: string },
 ): Promise<NextDue | undefined> {
   const [review] = await tx
     .select({ log: reviews.log })
