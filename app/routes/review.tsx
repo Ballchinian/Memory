@@ -96,7 +96,8 @@ async function saveRating({ userId, now, fields }: Sent): Promise<ReviewTurn> {
       response: isSkipped ? null : fields,
     });
     const nextDue = { dueAt, duePrecision, now, timeZone };
-    return { step: "saved", reviewId: rated.reviewId, nextDue };
+    const { cardId, reviewId } = rated;
+    return { step: "saved", cardId, reviewId, nextDue };
   } catch (error) {
     if (error instanceof StaleReviewError || error instanceof NotFoundError) {
       return { step: "changed-elsewhere" };

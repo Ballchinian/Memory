@@ -11,12 +11,16 @@ import { PageHeading } from "~/components/page-heading";
 import { EditCard } from "~/features/cards/edit-card";
 import type { Route } from "./+types/edit-card";
 
-export async function loader({ params, context }: Route.LoaderArgs) {
+function isFromReview(request: Request) {
+  return new URL(request.url).searchParams.get("from") === "review";
+}
+
+export async function loader({ request, params, context }: Route.LoaderArgs) {
   const cardId = readId(params.cardId);
   const card = await orPageNotFound(
     getCard({ userId: signedInUser(context), cardId }),
   );
-  return { card };
+  return { card, isFromReview: isFromReview(request) };
 }
 
 export async function action({ request, params, context }: Route.ActionArgs) {
@@ -37,9 +41,12 @@ export async function action({ request, params, context }: Route.ActionArgs) {
           }),
     ),
   );
-  return result.errors
-    ? data({ errors: result.errors }, { status: 400 })
-    : redirect(`/topics/${result.saved.topicId}`);
+  if (result.errors) {
+    return data({ errors: result.errors }, { status: 400 });
+  }
+  return redirect(
+    isFromReview(request) ? "/review" : `/topics/${result.saved.topicId}`,
+  );
 }
 
 export default function EditCardPage({
@@ -49,7 +56,7 @@ export default function EditCardPage({
   return (
     <>
       <PageHeading>Edit card</PageHeading>
-      <EditCard card={loaderData.card} errors={actionData?.errors} />
+      <EditCard {...loaderData} errors={actionData?.errors} />
     </>
   );
 }

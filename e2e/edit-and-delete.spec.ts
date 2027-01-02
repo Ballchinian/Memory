@@ -187,3 +187,51 @@ test("a deleted topic takes its cards and addresses with it", async ({
     await expectNotFound(page, path);
   }
 });
+
+test("a card just rated can be edited or deleted without leaving the review", async ({
+  page,
+  signUp,
+}) => {
+  const { email } = await signUp();
+  const topicPath = await createTopic(page, "Capitals");
+  await writeCard(page, topicPath, france);
+  await writeCard(page, topicPath, peru);
+  const editLink = link(page, "Edit that card");
+  const rate = async (rating: string) => {
+    await answerField(page).fill("My answer");
+    await button(page, "Check answer").click();
+    await expect(editLink).toHaveCount(0);
+    await button(page, rating).click();
+  };
+
+  await startReview(page);
+  await expect(editLink).toHaveCount(0);
+  await rate("Easy");
+  await editLink.click();
+  await expect(field(page, "Question")).toHaveValue(france.question);
+  await link(page, "Back to review").click();
+  await expect(page.getByText(peru.question)).toBeVisible();
+  await page.goBack();
+  await field(page, "Question").fill("   ");
+  await button(page, "Save changes").click();
+  await expectProblem(field(page, "Question"), "Enter a question.");
+  await field(page, "Question").fill("Which city is the capital of France?");
+  await button(page, "Save changes").click();
+  await expect(page).toHaveURL("/review");
+  await expect(page.getByText(peru.question)).toBeVisible();
+
+  await rate("Good");
+  await editLink.click();
+  await expect(field(page, "Question")).toHaveValue(peru.question);
+  await button(page, "Delete card").click();
+  await button(dialog(page, "Delete this card?"), "Delete card").click();
+  await expect(page).toHaveURL("/review");
+  await expect(
+    page.getByText("Nothing is left to review right now."),
+  ).toBeVisible();
+  const response = { text: "My answer" };
+  expect(await savedReviews(email)).toEqual([
+    { question: france.question, rating: "easy", response },
+    { question: peru.question, rating: "good", response },
+  ]);
+});

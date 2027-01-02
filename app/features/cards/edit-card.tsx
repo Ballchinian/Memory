@@ -12,16 +12,23 @@ type EditCardProps = {
     method: PracticeMethodId;
     content: Record<string, string>;
   };
+  isFromReview: boolean;
   errors: FormErrors | undefined;
 };
 
-export function EditCard({ card, errors }: EditCardProps) {
+export function EditCard({ card, isFromReview, errors }: EditCardProps) {
   const Fields = cardFields[card.method];
   return (
     <>
-      <p>
-        In <Link to={`/topics/${card.topicId}`}>{card.topicName}</Link>
-      </p>
+      {isFromReview ? (
+        <p>
+          <Link to="/review">Back to review</Link>
+        </p>
+      ) : (
+        <p>
+          In <Link to={`/topics/${card.topicId}`}>{card.topicName}</Link>
+        </p>
+      )}
       <RouterForm errors={errors}>
         <Fields values={card.content} />
         <Checkbox
