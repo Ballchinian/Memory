@@ -46,3 +46,18 @@ test("too many tries only stop the visitor who made them", async ({
   const someoneElse = await signIn(request, {});
   expect(await someoneElse.text()).toContain("match an account.");
 });
+
+test("password tries on deleting an account are limited", async ({
+  request,
+}) => {
+  const visitor = randomVisitor();
+  const statuses: number[] = [];
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const response = await request.post("/api/auth/account/delete", {
+      headers: { "x-real-ip": visitor },
+      data: { password: "a-guess" },
+    });
+    statuses.push(response.status());
+  }
+  expect(statuses).toEqual([401, 401, 401, 401, 401, 429]);
+});

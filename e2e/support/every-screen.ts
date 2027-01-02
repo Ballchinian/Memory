@@ -149,6 +149,11 @@ async function visitSettings(page: Page, check: Check) {
   await button(page, "Save settings").click();
   await expect(page.getByRole("status")).toHaveText("Settings saved.");
   await check("settings, saved");
+  await open(page, "/settings/delete-account");
+  await check("delete account");
+  await button(page, "Delete account").click();
+  await expect(field(page, "Password")).toBeFocused();
+  await check("delete account, refused");
   await open(page, notFoundPath);
   await check("not found");
 }

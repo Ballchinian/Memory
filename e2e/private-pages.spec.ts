@@ -33,6 +33,7 @@ test("a signed-out visitor is sent from every private page to sign in", async ({
     `${topicPath}/cards/new`,
     "/review",
     "/settings",
+    "/settings/delete-account",
   ]) {
     await page.goto(path);
     await expect(page, path).toHaveURL("/sign-in");

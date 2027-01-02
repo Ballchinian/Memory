@@ -6,6 +6,10 @@ import {
   newPasswordMessage,
 } from "./messages.ts";
 
+export function passwordResetIdentifier(email: string): string {
+  return `forget-password-otp-${email}`;
+}
+
 export const codes = emailOTP({
   otpLength: 8,
   expiresIn: codeLifetimeInMinutes * 60,

@@ -25,6 +25,7 @@ export async function makeSignedInPages(page: Page) {
   return {
     withNavigation: [
       ...sections.map(({ name, path }) => ({ path, heading: name })),
+      { path: "/settings/delete-account", heading: "Delete your account" },
       { path: topicPath, heading: "European capitals" },
       { path: `${topicPath}/cards/new`, heading: "Write a card" },
       { path: notFoundPath, heading: "Page not found" },

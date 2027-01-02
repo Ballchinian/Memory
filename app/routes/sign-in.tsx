@@ -11,7 +11,10 @@ import type { Route } from "./+types/sign-in";
 
 export async function loader({ request, url }: Route.LoaderArgs) {
   await sendSignedInToToday(request);
-  return { hasNewPassword: url.searchParams.get("password") === "set" };
+  return {
+    hasNewPassword: url.searchParams.get("password") === "set",
+    isDeleted: url.searchParams.get("account") === "deleted",
+  };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -42,6 +45,7 @@ export default function SignIn({
       <Status>
         {loaderData.hasNewPassword &&
           "Your new password is set. Sign in with it."}
+        {loaderData.isDeleted && "Your account is deleted."}
       </Status>
       <SignInForm errors={actionData?.errors} />
     </AccountPage>

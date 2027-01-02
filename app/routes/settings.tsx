@@ -1,6 +1,6 @@
 import { SubmitButton } from "@ethannewiss/ui-react";
 import { RouterForm } from "@ethannewiss/ui-react/react-router";
-import { data } from "react-router";
+import { data, Link } from "react-router";
 import { catchFormErrors } from "~/.server/form-errors";
 import { readFields } from "~/.server/read-fields";
 import { getSettings } from "~/.server/services/get-settings";
@@ -44,6 +44,9 @@ export default function Settings({
       <RouterForm action="/sign-out">
         <SubmitButton variant="secondary">Sign out</SubmitButton>
       </RouterForm>
+      <p>
+        <Link to="/settings/delete-account">Delete your account</Link>
+      </p>
     </>
   );
 }
