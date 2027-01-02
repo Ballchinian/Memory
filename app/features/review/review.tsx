@@ -11,7 +11,7 @@ export type ReviewTurn =
   | { step: "answer"; errors: FormErrors }
   | ({ step: "compare" } & Comparison)
   | { step: "saved"; reviewId: string; nextDue: NextDue }
-  | { step: "reviewed-elsewhere" };
+  | { step: "changed-elsewhere" };
 
 type ReviewProps = {
   nextCard: ReviewCard | undefined;
@@ -29,8 +29,8 @@ export function Review({ nextCard, turn }: ReviewProps) {
       </PageHeading>
       <Status>{turn?.step === "saved" && <SavedMessage {...turn} />}</Status>
       <FormError>
-        {turn?.step === "reviewed-elsewhere" &&
-          "That card was already reviewed in another tab, so this rating wasn't saved."}
+        {turn?.step === "changed-elsewhere" &&
+          "That card was reviewed or changed in another tab, so nothing was saved here."}
       </FormError>
       {isComparing && <CompareStep {...turn} />}
       {!isComparing && nextCard && (

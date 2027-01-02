@@ -3,10 +3,18 @@ import {
   answerField,
   comparison,
   createTopic,
+  openCardEditor,
   startReview,
   writeCard,
 } from "./support/cards.ts";
-import { button, expectProblem, heading, link } from "./support/forms.ts";
+import {
+  button,
+  dialog,
+  expectProblem,
+  field,
+  heading,
+  link,
+} from "./support/forms.ts";
 import { minutesAfter } from "./support/next-due.ts";
 import { savedReviews } from "./support/saved-reviews.ts";
 import { recordTraffic } from "./support/traffic.ts";
@@ -15,6 +23,8 @@ import { test } from "./support/visitor.ts";
 const noon = new Date("2026-01-01T12:00:00.000Z");
 const saved =
   /^Saved\. That card is next due (today at \d{2}:\d{2}|tomorrow( at \d{2}:\d{2})?|on \w+day \d{1,2} \w+ \d{4})\.$/;
+const notSaved =
+  "That card was reviewed or changed in another tab, so nothing was saved here.";
 const france = { question: "Capital of France?", answer: "Paris-on-Seine" };
 const peru = { question: "Capital of Peru?", answer: "Lima-by-the-sea" };
 
@@ -247,10 +257,50 @@ test("a card rated in another tab is not saved twice", async ({
   });
   await expect(page.getByRole("status")).toHaveText(saved);
   await button(otherTab, "Easy").click();
-  await expect(otherTab.getByRole("alert")).toHaveText(
-    "That card was already reviewed in another tab, so this rating wasn't saved.",
-  );
+  await expect(otherTab.getByRole("alert")).toHaveText(notSaved);
   expect(await savedReviews(email)).toEqual([
     { question: france.question, rating: "good", response: { text: "Lyon" } },
   ]);
 });
+
+const changes = [
+  {
+    change: "edited",
+    make: async (page: Page) => {
+      await field(page, "Your answer").fill("Paris");
+      await button(page, "Save changes").click();
+    },
+  },
+  {
+    change: "deleted",
+    make: async (page: Page) => {
+      await button(page, "Delete card").click();
+      await button(dialog(page, "Delete this card?"), "Delete card").click();
+    },
+  },
+];
+
+for (const { change, make } of changes) {
+  test(`a rating is not saved for a card ${change} in another tab`, async ({
+    page,
+    context,
+    signUp,
+  }) => {
+    const { email } = await signUp();
+    const topicPath = await createTopic(page, "Capitals");
+    await writeCard(page, topicPath, france);
+    await startReview(page);
+    await answerField(page).fill("Lyon");
+    await button(page, "Check answer").click();
+    await expect(comparison(page)).toBeVisible();
+
+    const otherTab = await context.newPage();
+    await openCardEditor(otherTab, topicPath, france.question);
+    await make(otherTab);
+    await expect(otherTab).toHaveURL(topicPath);
+
+    await button(page, "Good").click();
+    await expect(page.getByRole("alert")).toHaveText(notSaved);
+    expect(await savedReviews(email)).toEqual([]);
+  });
+}

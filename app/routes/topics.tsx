@@ -32,7 +32,7 @@ export default function Topics({
     <>
       <PageHeading>Topics</PageHeading>
       <TopicList topics={loaderData.topics} />
-      <TopicForm errors={actionData?.errors} />
+      <TopicForm errors={actionData?.errors} submitLabel="Create topic" />
     </>
   );
 }

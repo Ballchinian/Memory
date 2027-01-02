@@ -13,12 +13,18 @@ export function field(page: Page, label: string) {
   return page.getByLabel(label, { exact: true });
 }
 
-export function button(page: Page, name: string) {
-  return page.getByRole("button", { name, exact: true });
+export function button(area: Page | Locator, name: string) {
+  return area.getByRole("button", { name, exact: true });
 }
 
 export function link(page: Page, name: string) {
   return page.getByRole("link", { name, exact: true });
+}
+
+/** An open question with buttons, whichever dialog role it is given. */
+export function dialog(page: Page, title: string) {
+  const name = { name: title, exact: true };
+  return page.getByRole("dialog", name).or(page.getByRole("alertdialog", name));
 }
 
 export async function expectProblem(input: Locator, message: string) {
@@ -26,4 +32,10 @@ export async function expectProblem(input: Locator, message: string) {
     new RegExp(RegExp.escape(message)),
   );
   await expect(input.page().getByText(message, { exact: true })).toBeVisible();
+}
+
+export async function expectNotFound(page: Page, path: string) {
+  const response = await page.goto(path);
+  expect(response?.status(), path).toBe(404);
+  await expect(heading(page)).toHaveText("Page not found");
 }

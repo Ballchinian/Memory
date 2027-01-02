@@ -26,6 +26,18 @@ export async function writeCard(
   );
 }
 
+/** Opens a card's edit page from its topic and returns its address. */
+export async function openCardEditor(
+  page: Page,
+  topicPath: string,
+  question: string,
+) {
+  await open(page, topicPath);
+  await link(page, `Edit: ${question}`).click();
+  await expect(heading(page)).toHaveText("Edit card");
+  return new URL(page.url()).pathname;
+}
+
 export async function startReview(page: Page) {
   await open(page, "/today");
   await link(page, "Start review").click();

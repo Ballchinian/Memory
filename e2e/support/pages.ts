@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { createTopic, writeCard } from "./cards.ts";
+import { createTopic, openCardEditor, writeCard } from "./cards.ts";
 
 export const sections = [
   { name: "Today", path: "/today" },
@@ -18,15 +18,16 @@ export const accountPages = [
 /** Gives the signed-in person a topic and a due card, to fill every page. */
 export async function makeSignedInPages(page: Page) {
   const topicPath = await createTopic(page, "European capitals");
-  await writeCard(page, topicPath, {
-    question: "What is the capital of France?",
-    answer: "Paris",
-  });
+  const question = "What is the capital of France?";
+  await writeCard(page, topicPath, { question, answer: "Paris" });
+  const cardPath = await openCardEditor(page, topicPath, question);
   return {
     withNavigation: [
       ...sections.map(({ name, path }) => ({ path, heading: name })),
       { path: topicPath, heading: "European capitals" },
       { path: `${topicPath}/cards/new`, heading: "Write a card" },
+      { path: `${topicPath}/edit`, heading: "Edit topic" },
+      { path: cardPath, heading: "Edit card" },
       { path: notFoundPath, heading: "Page not found" },
     ],
     review: { path: "/review", heading: "Review: European capitals" },
