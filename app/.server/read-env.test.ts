@@ -3,7 +3,11 @@ import { testEnv } from "../../test-env.ts";
 import { readEnv } from "./read-env.ts";
 
 test("returns valid settings, with the test clock off unless asked for", () => {
-  expect(readEnv(testEnv)).toEqual({ ...testEnv, TEST_CLOCK: "off" });
+  expect(readEnv(testEnv)).toEqual({
+    ...testEnv,
+    PORT: 3000,
+    TEST_CLOCK: "off",
+  });
 });
 
 test.each([
@@ -12,7 +16,7 @@ test.each([
   "http://[::1]:4173",
 ])("allows the test clock on this computer, at %s", (url) => {
   const source = { ...testEnv, BETTER_AUTH_URL: url, TEST_CLOCK: "on" };
-  expect(readEnv(source)).toEqual(source);
+  expect(readEnv(source)).toMatchObject(source);
 });
 
 test.each([
@@ -38,6 +42,7 @@ test.each([
   ["BETTER_AUTH_URL", "ftp://user:secret@host"],
   ["SMTP_URL", "https://user:secret@host"],
   ["EMAIL_FROM", "secret"],
+  ["PORT", "secret"],
 ])("refuses an invalid %s without repeating it", (name, value) => {
   const read = () => readEnv({ ...testEnv, [name]: value });
   expect(read).toThrow(name);

@@ -12,6 +12,8 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
   advanced: {
     database: { generateId: "uuid" },
+    // Railway sets this itself and replaces any copy the visitor sends.
+    ipAddress: { ipAddressHeaders: ["x-real-ip"] },
     // Waiting for an email to send would show which addresses have an account.
     backgroundTasks: { handler: () => {} },
   },
