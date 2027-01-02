@@ -36,6 +36,10 @@ export async function takeCodeAllowance(input: {
   });
 }
 
+export async function forgetCodes({ email }: { email: string }): Promise<void> {
+  await db.delete(emailedCodes).where(eq(emailedCodes.email, email));
+}
+
 export async function forgetOldCodes({ now }: { now: Date }): Promise<void> {
   await db.delete(emailedCodes).where(lte(emailedCodes.sentAt, dayBefore(now)));
 }

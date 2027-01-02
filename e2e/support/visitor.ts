@@ -15,7 +15,7 @@ function randomAddress() {
 
 export const test = base.extend<Visitor>({
   extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
-    await use({ ...extraHTTPHeaders, "x-forwarded-for": randomAddress() });
+    await use({ ...extraHTTPHeaders, "x-real-ip": randomAddress() });
   },
   moveClock: async ({ context, extraHTTPHeaders }, use) => {
     await use((time) =>

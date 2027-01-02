@@ -1,5 +1,10 @@
 {
-  "include": ["**/*", "**/.server/**/*", ".react-router/types/**/*"],
+  "include": [
+    "**/*",
+    ".railway/**/*",
+    "**/.server/**/*",
+    ".react-router/types/**/*"
+  ],
   "exclude": ["node_modules", "build"],
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ESNext"],

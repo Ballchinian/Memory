@@ -4,7 +4,7 @@ import { testEnv } from "./test-env.ts";
 const port = 4173;
 const baseURL = `http://localhost:${port}`;
 const startWithoutLeakCheck =
-  "node --import ./app/.server/testing/stub-leaked-passwords.ts node_modules/@react-router/serve/bin.cjs ./build/server/index.js";
+  "node --import ./app/.server/testing/stub-leaked-passwords.ts app/.server/scripts/serve.ts";
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({

@@ -41,7 +41,11 @@
       }
     },
     {
-      "includes": ["app/.server/env.ts", "*.config.ts"],
+      "includes": [
+        "app/.server/env.ts",
+        "app/.server/scripts/use-production.ts",
+        "*.config.ts"
+      ],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
     {

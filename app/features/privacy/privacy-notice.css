@@ -1,0 +1,18 @@
+@layer features {
+  .privacy-section {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .privacy-section h2 {
+    font-size: var(--text-body);
+    font-weight: 650;
+  }
+
+  .privacy-list {
+    display: grid;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-6);
+    list-style: disc;
+  }
+}

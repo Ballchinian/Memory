@@ -13,6 +13,9 @@ const envSchema = z
     BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
     SMTP_URL: z.url({ protocol: /^smtps?$/ }),
     EMAIL_FROM: z.string().includes("@"),
+    OWNER_NAME: z.string().trim().min(1),
+    CONTACT_EMAIL: z.email(),
+    PORT: z.coerce.number().int().positive().default(3000),
     TEST_CLOCK: z.enum(["on", "off"]).default("off"),
   })
   .refine((env) => env.TEST_CLOCK === "off" || isLocal(env.BETTER_AUTH_URL), {

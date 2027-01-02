@@ -15,6 +15,7 @@ const errorsByCode: Record<string, FormErrors> = {
   INVALID_EMAIL_OR_PASSWORD: {
     form: "That email and password don't match an account.",
   },
+  INVALID_PASSWORD: { fields: { password: ["That password isn't right."] } },
   INVALID_OTP: { fields: { code: [wrongCode] } },
   OTP_EXPIRED: { fields: { code: [expiredCode] } },
   TOO_MANY_ATTEMPTS: { fields: { code: [expiredCode] } },
