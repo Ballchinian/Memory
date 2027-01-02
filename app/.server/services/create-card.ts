@@ -6,10 +6,16 @@ import {
 import { fsrsScheduler } from "../../domain/scheduling/fsrs-adapter.ts";
 import { db } from "../db/client.ts";
 import { firstRow } from "../db/first-row.ts";
-import { cardSchedules, cards, topics } from "../db/schema/index.ts";
+import {
+  cardSchedules,
+  cards,
+  cardVersions,
+  visibleCards,
+  visibleTopics,
+} from "../db/schema/index.ts";
 import { NotFoundError } from "./errors.ts";
 
-export type Card = typeof cards.$inferSelect;
+export type Card = typeof visibleCards.$inferSelect;
 
 export async function createCard(input: {
   userId: string;
@@ -23,20 +29,31 @@ export async function createCard(input: {
 
   return db.transaction(async (tx) => {
     const [topic] = await tx
-      .select({ id: topics.id })
-      .from(topics)
-      .where(and(eq(topics.id, topicId), eq(topics.userId, userId)));
+      .select({ id: visibleTopics.id })
+      .from(visibleTopics)
+      .where(
+        and(eq(visibleTopics.id, topicId), eq(visibleTopics.userId, userId)),
+      );
     if (!topic) throw new NotFoundError("There is no such topic");
 
-    const card = firstRow(
+    const { id: cardId, version } = firstRow(
       await tx
         .insert(cards)
-        .values({ userId, topicId, method, content, createdAt: now })
-        .returning(),
+        .values({ userId, topicId, method, createdAt: now })
+        .returning({ id: cards.id, version: cards.version }),
     );
+    await tx.insert(cardVersions).values({
+      userId,
+      cardId,
+      version,
+      content,
+      createdAt: now,
+    });
     await tx
       .insert(cardSchedules)
-      .values({ userId, cardId: card.id, ...fsrsScheduler.newCard({ now }) });
-    return card;
+      .values({ userId, cardId, ...fsrsScheduler.newCard({ now }) });
+    return firstRow(
+      await tx.select().from(visibleCards).where(eq(visibleCards.id, cardId)),
+    );
   });
 }

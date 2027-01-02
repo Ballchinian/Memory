@@ -22,6 +22,13 @@
       "when": 1798366165917,
       "tag": "0002_emailed_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798899451000,
+      "tag": "0003_edit_and_hide",
+      "breakpoints": true
     }
   ]
 }

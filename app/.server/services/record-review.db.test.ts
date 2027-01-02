@@ -64,6 +64,7 @@ it("stores who, what, when, how long and the scheduler's log", async () => {
     id: input.reviewId,
     userId: input.userId,
     cardId: input.cardId,
+    cardVersion: 1,
     reviewedAt: noon,
     response: { text: "Paris,  France" },
     rating: "hard",

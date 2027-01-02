@@ -3,7 +3,7 @@ import type { PracticeMethodId } from "../../domain/practice/methods.ts";
 import { readQuestion } from "../../domain/practice/read-question.ts";
 import { endOfToday, isDue } from "../../domain/scheduling/today.ts";
 import { db } from "../db/client.ts";
-import { cardSchedules, cards, topics } from "../db/schema/index.ts";
+import { cardSchedules, visibleCards } from "../db/schema/index.ts";
 import { getSettings } from "./get-settings.ts";
 
 export type DueCard = {
@@ -22,10 +22,15 @@ export async function listDueCards(input: {
   const { timeZone } = await getSettings({ userId });
 
   const dueByTonight = await db
-    .select({ schedule: cardSchedules, card: cards, topicName: topics.name })
+    .select({
+      cardId: visibleCards.id,
+      topicName: visibleCards.topicName,
+      method: visibleCards.method,
+      content: visibleCards.content,
+      schedule: cardSchedules,
+    })
     .from(cardSchedules)
-    .innerJoin(cards, eq(cards.id, cardSchedules.cardId))
-    .innerJoin(topics, eq(topics.id, cards.topicId))
+    .innerJoin(visibleCards, eq(visibleCards.id, cardSchedules.cardId))
     .where(
       and(
         eq(cardSchedules.userId, userId),
@@ -36,11 +41,11 @@ export async function listDueCards(input: {
 
   return dueByTonight
     .filter(({ schedule }) => isDue({ schedule, now, timeZone }))
-    .map(({ schedule, card, topicName }) => ({
-      cardId: card.id,
+    .map(({ schedule, cardId, topicName, method, content }) => ({
+      cardId,
       topicName,
-      method: card.method,
-      question: readQuestion(card),
+      method,
+      question: readQuestion({ method, content }),
       revision: schedule.revision,
     }));
 }

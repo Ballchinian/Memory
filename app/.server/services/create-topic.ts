@@ -3,7 +3,7 @@ import { db } from "../db/client.ts";
 import { firstRow } from "../db/first-row.ts";
 import { topics } from "../db/schema/index.ts";
 
-const topicSchema = z.object({
+export const topicSchema = z.object({
   name: z
     .string()
     .trim()

@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { markAnswer } from "../../domain/practice/mark-answer.ts";
 import type { Marking } from "../../domain/practice/practice-method.ts";
 import { db } from "../db/client.ts";
-import { cards } from "../db/schema/index.ts";
+import { visibleCards } from "../db/schema/index.ts";
 import { NotFoundError } from "./errors.ts";
 
 export async function checkAnswer(input: {
@@ -12,9 +12,9 @@ export async function checkAnswer(input: {
 }): Promise<Marking> {
   const { userId, cardId, response } = input;
   const [card] = await db
-    .select({ method: cards.method, content: cards.content })
-    .from(cards)
-    .where(and(eq(cards.id, cardId), eq(cards.userId, userId)));
+    .select({ method: visibleCards.method, content: visibleCards.content })
+    .from(visibleCards)
+    .where(and(eq(visibleCards.id, cardId), eq(visibleCards.userId, userId)));
   if (!card) throw new NotFoundError("There is no such card");
   return markAnswer({ ...card, response });
 }
