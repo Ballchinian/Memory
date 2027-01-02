@@ -32,7 +32,7 @@ test.each([
 
 test("names every setting that is missing", () => {
   expect(() => readEnv({})).toThrow(
-    /DATABASE_URL.*BETTER_AUTH_SECRET.*BETTER_AUTH_URL.*SMTP_URL.*EMAIL_FROM/s,
+    /DATABASE_URL.*BETTER_AUTH_SECRET.*BETTER_AUTH_URL.*SMTP_URL.*EMAIL_FROM.*OWNER_NAME.*CONTACT_EMAIL/s,
   );
 });
 
@@ -42,6 +42,7 @@ test.each([
   ["BETTER_AUTH_URL", "ftp://user:secret@host"],
   ["SMTP_URL", "https://user:secret@host"],
   ["EMAIL_FROM", "secret"],
+  ["CONTACT_EMAIL", "secret"],
   ["PORT", "secret"],
 ])("refuses an invalid %s without repeating it", (name, value) => {
   const read = () => readEnv({ ...testEnv, [name]: value });

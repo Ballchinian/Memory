@@ -8,9 +8,13 @@ import { auth } from "./auth.ts";
 
 const userIdContext = createContext<string>();
 
-export async function sendSignedInToToday(request: Request): Promise<void> {
+export async function isSignedIn(request: Request): Promise<boolean> {
   const session = await auth.api.getSession({ headers: request.headers });
-  if (session) throw redirect("/today");
+  return session !== null;
+}
+
+export async function sendSignedInToToday(request: Request): Promise<void> {
+  if (await isSignedIn(request)) throw redirect("/today");
 }
 
 export const requireSignIn: MiddlewareFunction<Response> = async (

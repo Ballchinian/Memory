@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import "./page-shell.css";
 
 export const mainId = "main";
@@ -26,6 +26,9 @@ export function PageShell({ navigation, children }: PageShellProps) {
         <main className="page-shell-main" id={mainId} tabIndex={-1}>
           {children}
         </main>
+        <footer className="page-shell-footer">
+          <Link to="/privacy">Privacy</Link>
+        </footer>
       </div>
     </>
   );

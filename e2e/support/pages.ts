@@ -13,6 +13,7 @@ export const accountPages = [
   { path: "/sign-up", heading: "Create an account" },
   { path: "/sign-in", heading: "Sign in" },
   { path: "/reset-password", heading: "Reset your password" },
+  { path: "/privacy", heading: "Privacy" },
 ];
 
 /** Gives the signed-in person a topic and a due card, to fill every page. */
@@ -26,6 +27,7 @@ export async function makeSignedInPages(page: Page) {
     withNavigation: [
       ...sections.map(({ name, path }) => ({ path, heading: name })),
       { path: "/settings/delete-account", heading: "Delete your account" },
+      { path: "/privacy", heading: "Privacy" },
       { path: topicPath, heading: "European capitals" },
       { path: `${topicPath}/cards/new`, heading: "Write a card" },
       { path: notFoundPath, heading: "Page not found" },

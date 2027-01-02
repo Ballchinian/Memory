@@ -23,6 +23,7 @@ export default [
     ]),
     route("review", "routes/review.tsx"),
   ]),
+  route("privacy", "routes/privacy.tsx"),
   route("sign-out", "routes/sign-out.ts"),
   route("healthz", "routes/health.ts"),
   route("api/auth/*", "routes/auth-api.ts"),

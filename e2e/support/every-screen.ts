@@ -48,6 +48,8 @@ async function visitAccountPages(page: Page, check: Check) {
   await page.context().clearCookies();
   await open(page, notFoundPath);
   await check("not found, signed out");
+  await open(page, "/privacy");
+  await check("privacy, signed out");
   await open(page, "/reset-password");
   await check("reset password");
   await field(page, "Email").fill(email);
@@ -154,6 +156,8 @@ async function visitSettings(page: Page, check: Check) {
   await button(page, "Delete account").click();
   await expect(field(page, "Password")).toBeFocused();
   await check("delete account, refused");
+  await open(page, "/privacy");
+  await check("privacy, signed in");
   await open(page, notFoundPath);
   await check("not found");
 }
