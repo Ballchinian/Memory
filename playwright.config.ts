@@ -14,7 +14,7 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm db:migrate && pnpm build && ${startWithoutLeakCheck}`,
+    command: `npm run db:migrate && npm run build && ${startWithoutLeakCheck}`,
     url: `${baseURL}/healthz`,
     env: {
       ...testEnv,

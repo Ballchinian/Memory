@@ -25,7 +25,7 @@ export default {
       to: {
         dependencyTypesNot: ["local"],
         path: ["^node:", packages, "^[^.]"],
-        pathNot: [app, "node_modules/(\\.pnpm/)?(ts-fsrs|zod)[@/]"],
+        pathNot: [app, "node_modules/(ts-fsrs|zod)/"],
       },
     },
     {
@@ -33,7 +33,7 @@ export default {
       severity: "error",
       comment: "Only the scheduling adapter imports ts-fsrs.",
       from: { pathNot: "^app/domain/scheduling/fsrs-adapter\\.ts$" },
-      to: { path: "node_modules/(\\.pnpm/)?ts-fsrs[@/]" },
+      to: { path: "node_modules/ts-fsrs/" },
     },
     onlyMayImport(
       "components-stay-shared",
